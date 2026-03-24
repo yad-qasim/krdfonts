@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Package, ExternalLink, Terminal, Type } from "lucide-react";
+import Header from "@/components/Header";
 import "./globals.css";
 
 const inter = Inter({
@@ -18,6 +18,26 @@ export const metadata: Metadata = {
   title: "krdfont — Kurdish Font Library",
   description:
     "Free Kurdish font library. Browse, preview, and download Kurdish Unicode fonts. Install via CLI with npx krdfonts.",
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
+  metadataBase: new URL("https://krdfonts.vercel.app"),
+  openGraph: {
+    title: "krdfont — Kurdish Font Library",
+    description:
+      "Free Kurdish font library. Browse, preview, and download Kurdish Unicode fonts. Install via CLI.",
+    siteName: "krdfont",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "krdfont — Kurdish Font Library",
+    description:
+      "Free Kurdish font library. Browse, preview, and download Kurdish Unicode fonts.",
+  },
 };
 
 export default function RootLayout({
@@ -29,61 +49,36 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable} antialiased`}>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-black text-white">
         <TooltipProvider>
-          <header className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-              <a href="/" className="flex items-center gap-2 group">
-                <Type className="size-5 text-white group-hover:text-neutral-400 transition-colors" />
-                <span className="text-base font-semibold tracking-tight text-white group-hover:text-neutral-400 transition-colors">
-                  krdfont
-                </span>
-              </a>
-              <nav className="flex items-center gap-1">
-                <a
-                  href="/"
-                  className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/5 transition-all"
-                >
-                  <Type className="size-3.5" />
-                  Fonts
-                </a>
-                <a
-                  href="https://www.npmjs.com/package/krdfonts"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/5 transition-all"
-                >
-                  <Terminal className="size-3.5" />
-                  CLI
-                </a>
-                <a
-                  href="https://www.npmjs.com/package/krdfonts"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/5 transition-all"
-                >
-                  <Package className="size-3.5" />
-                  npm
-                </a>
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-md hover:bg-white/5 transition-all"
-                >
-                  <ExternalLink className="size-3.5" />
-                  GitHub
-                </a>
-              </nav>
-            </div>
-          </header>
+          <Header />
 
           <main className="flex-1">{children}</main>
 
-          <footer className="py-10 text-center">
-            <div className="max-w-7xl mx-auto px-4">
-              <p className="text-neutral-600 text-sm">krdfont</p>
-              <p className="mt-1 font-mono text-xs text-neutral-700">
-                npx krdfonts install [fontName]
-              </p>
+          <footer className="py-12 border-t border-white/[0.04]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-2.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="size-4">
+                    <path fill="#F59E0B" d="M12 18a6 6 0 1 1 0-12a6 6 0 0 1 0 12M11 1h2v3h-2zm0 19h2v3h-2zM3.515 4.929l1.414-1.414L7.05 5.636L5.636 7.05zM16.95 18.364l1.414-1.414l2.121 2.121l-1.414 1.414zm2.121-14.85l1.414 1.415l-2.121 2.121l-1.414-1.414zM5.636 16.95l1.414 1.414l-2.121 2.121l-1.414-1.414zM23 11v2h-3v-2zM4 11v2H1v-2z"/>
+                  </svg>
+                  <span className="text-sm text-neutral-600">krdfont</span>
+                </div>
+
+                <p className="font-mono text-xs text-neutral-700">
+                  npx krdfonts install &lt;category&gt;/&lt;font&gt;
+                </p>
+
+                <div className="flex items-center gap-1.5 text-sm text-neutral-600">
+                  <span>Built by</span>
+                  <a
+                    href="https://www.yadqasim.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-500/80 hover:text-amber-400 font-medium transition-colors"
+                  >
+                    Yad Qasim
+                  </a>
+                </div>
+              </div>
             </div>
           </footer>
         </TooltipProvider>

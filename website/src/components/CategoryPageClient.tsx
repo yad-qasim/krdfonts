@@ -8,9 +8,7 @@ import {
   Download,
   Eye,
   Terminal,
-  Copy,
   Check,
-  ArrowLeft,
   Type,
   FileType,
 } from "lucide-react";
@@ -152,21 +150,6 @@ export default function CategoryPageClient({
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Back + breadcrumb */}
-      <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="mb-10"
-      >
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-neutral-600 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to collections
-        </Link>
-      </motion.div>
-
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}

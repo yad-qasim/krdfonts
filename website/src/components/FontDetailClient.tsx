@@ -1,14 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   Download,
-  Terminal,
-  Copy,
-  Check,
   Type,
   FileType,
   Code2,
@@ -80,21 +75,6 @@ export default function FontDetailClient({
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Back */}
-      <motion.div
-        initial={{ opacity: 0, x: -10 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="mb-10"
-      >
-        <Link
-          href={`/fonts/${categorySlug}`}
-          className="inline-flex items-center gap-1.5 text-sm text-neutral-600 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="size-3.5" />
-          {categoryName}
-        </Link>
-      </motion.div>
-
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
