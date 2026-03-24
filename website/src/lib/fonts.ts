@@ -76,13 +76,17 @@ export function generateFontFaceCss(categorySlug: string): string {
   for (const font of category.fonts) {
     css += `@font-face {
   font-family: '${font.slug}';
-  src: url('/api/font-file/${categorySlug}/${encodeURIComponent(font.filename)}') format('${font.format}');
+  src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');
   font-weight: ${font.weight};
   font-style: ${font.style};
   font-display: swap;
 }\n`;
   }
   return css;
+}
+
+export function getFontStack(fontSlug: string): string {
+  return `'${fontSlug}', 'Inter', 'Segoe UI', 'Noto Sans Arabic', 'Arial Unicode MS', system-ui, sans-serif`;
 }
 
 export function slugify(name: string): string {

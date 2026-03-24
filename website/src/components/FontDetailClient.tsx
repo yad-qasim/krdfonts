@@ -14,6 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TerminalCommand, CodeBlockColored } from "@/components/TerminalBlock";
+import { getFontStack } from "@/lib/fonts";
+import FontLoadingIndicator from "@/components/FontLoadingIndicator";
 
 interface FontData {
   slug: string;
@@ -166,11 +168,12 @@ export default function FontDetailClient({
             </div>
           </div>
 
-          <div className="px-8 py-12 min-h-[180px] flex items-center justify-center">
+          <div className="px-8 py-12 min-h-[180px] flex items-center justify-center relative">
+            <FontLoadingIndicator fontSlug={font.slug} />
             <div
               className="text-white/90 break-words w-full text-center"
               style={{
-                fontFamily: `'${font.slug}', sans-serif`,
+                fontFamily: getFontStack(font.slug),
                 fontSize: `${fontSize}px`,
                 fontWeight: Number(font.weight),
                 fontStyle: font.style,

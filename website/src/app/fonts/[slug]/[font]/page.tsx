@@ -32,6 +32,13 @@ export default async function FontDetailPage({
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      <link
+        rel="preload"
+        href={`/fonts/${result.category.dirName}/${result.font.filename}`}
+        as="font"
+        type={`font/${result.font.format}`}
+        crossOrigin="anonymous"
+      />
       <FontDetailClient
         categorySlug={result.category.slug}
         categoryName={result.category.name}

@@ -18,7 +18,7 @@ export async function GET(
   for (const font of category.fonts) {
     css += `@font-face {
   font-family: '${font.slug}';
-  src: url('/api/font-file/${fontSlug}/${encodeURIComponent(font.filename)}') format('${font.format}');
+  src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');
   font-weight: ${font.weight};
   font-style: ${font.style};
   font-display: swap;
