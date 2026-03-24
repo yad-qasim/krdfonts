@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFontFilePath } from "@/lib/fonts";
-import fs from "fs";
+import { getOriginalDirName } from "@/lib/fonts";
 
 export const dynamic = "force-dynamic";
-
-const MIME_MAP: Record<string, string> = {
-  ".ttf": "font/ttf",
-  ".otf": "font/otf",
-  ".woff2": "font/woff2",
-};
 
 export async function GET(
   _request: NextRequest,
@@ -16,20 +9,19 @@ export async function GET(
 ) {
   const { fontSlug, filename } = await params;
   const decodedFilename = decodeURIComponent(filename);
-  const filePath = getFontFilePath(fontSlug, decodedFilename);
 
-  if (!filePath || !fs.existsSync(filePath)) {
-    return NextResponse.json({ error: "Font file not found" }, { status: 404 });
+  // Get the original directory name (slugified -> actual)
+  const dirName = getOriginalDirName(fontSlug);
+  if (!dirName) {
+    return NextResponse.json({ error: "Category not found" }, { status: 404 });
   }
 
-  const ext = decodedFilename.substring(decodedFilename.lastIndexOf(".")).toLowerCase();
-  const contentType = MIME_MAP[ext] || "application/octet-stream";
-
-  const fileBuffer = fs.readFileSync(filePath);
-
-  return new NextResponse(fileBuffer, {
+  // Redirect to static font file
+  const staticUrl = `/fonts/${dirName}/${decodedFilename}`;
+  
+  return NextResponse.redirect(new URL(staticUrl, _request.url), {
+    status: 302,
     headers: {
-      "Content-Type": contentType,
       "Cache-Control": "public, max-age=31536000, immutable",
       "Access-Control-Allow-Origin": "*",
     },

@@ -6,6 +6,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  // Prevent font files from being bundled into serverless functions
+  outputFileTracingExcludes: {
+    "*": ["fonts/**/*"],
+  },
 };
 
 export default nextConfig;
