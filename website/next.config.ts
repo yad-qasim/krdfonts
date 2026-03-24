@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
       "**/fonts/**/*",
       "**/*.ttf",
       "**/*.otf", 
-      "**/*.woff2"
+      "**/*.woff2",
+      "public/fonts/**/*"
     ],
   },
   // External packages to prevent bundling

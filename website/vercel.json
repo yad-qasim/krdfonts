@@ -1,16 +1,9 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
   "functions": {
     "src/app/api/**/*.ts": {
-      "maxDuration": 10,
-      "excludedFiles": [
-        "fonts/**/*",
-        "**/fonts/**/*",
-        "**/*.ttf",
-        "**/*.otf",
-        "**/*.woff2"
-      ]
+      "maxDuration": 10
     }
-  },
-  "buildCommand": "npm run build",
-  "outputDirectory": ".next"
+  }
 }
