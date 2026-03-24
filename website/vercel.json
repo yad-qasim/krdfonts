@@ -1,0 +1,16 @@
+{
+  "functions": {
+    "src/app/api/**/*.ts": {
+      "maxDuration": 10,
+      "excludedFiles": [
+        "fonts/**/*",
+        "**/fonts/**/*",
+        "**/*.ttf",
+        "**/*.otf",
+        "**/*.woff2"
+      ]
+    }
+  },
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
+}
