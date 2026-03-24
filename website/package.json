@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prebuild": "node scripts/copy-fonts.js",
-    "dev": "node scripts/copy-fonts.js && next dev",
-    "build": "node scripts/copy-fonts.js && next build",
+    "prebuild": "node scripts/generate-fonts-data.js && node scripts/copy-fonts.js",
+    "dev": "node scripts/generate-fonts-data.js && node scripts/copy-fonts.js && next dev",
+    "build": "node scripts/generate-fonts-data.js && node scripts/copy-fonts.js && next build",
     "start": "next start",
     "lint": "eslint"
   },
