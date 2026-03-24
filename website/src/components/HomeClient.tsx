@@ -62,6 +62,29 @@ export default function HomeClient({
         >
           <TerminalCommand command="npx krdfonts install [fontName]" className="w-full" />
         </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-8"
+        >
+          <a
+            href="https://www.yadqasim.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm text-neutral-600 hover:text-red-400 transition-colors group"
+          >
+            <span className="text-neutral-700">Built by</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48" className="opacity-60 group-hover:opacity-100 transition-opacity">
+              <g fill="#EF4444" stroke="#EF4444" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4">
+                <path d="m24 27l-10-6l-10 6v12l10 6l10-6zm20 0l-10-6l-10 6v12l10 6l10-6z"/>
+                <path d="M34 9L24 3L14 9v12l10 6l10-6z"/>
+              </g>
+            </svg>
+            <span className="font-medium text-white group-hover:text-red-400 transition-colors">Yad Qasim</span>
+          </a>
+        </motion.div>
       </motion.section>
 
       {/* Search */}

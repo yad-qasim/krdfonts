@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowLeft, Terminal } from "lucide-react";
-import { SiNpm, SiGithub } from "react-icons/si";
+import { SiNpm } from "react-icons/si";
 
 function SunLogo({ className = "size-5" }: { className?: string }) {
   return (
@@ -26,12 +26,6 @@ const NAV_LINKS = [
     href: "https://www.npmjs.com/package/krdfonts",
     label: "npm",
     icon: <SiNpm className="size-4" style={{ color: "#CB3837" }} />,
-    external: true,
-  },
-  {
-    href: "https://github.com/yad-anakin/krdfonts",
-    label: "GitHub",
-    icon: <SiGithub className="size-4 text-white" />,
     external: true,
   },
   {
@@ -79,55 +73,57 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl border-b border-white/[0.04]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
-        {/* Left: back button (sub-pages) or logo */}
-        <div className="flex items-center gap-3">
-          {isSubPage && (
-            <Link
-              href={backHref}
-              className="flex items-center justify-center size-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-500 hover:text-white transition-all mr-1"
-            >
-              <ArrowLeft className="size-4" />
+    <>
+      <header className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl border-b border-white/[0.04]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+          {/* Left: back button (sub-pages) or logo */}
+          <div className="flex items-center gap-3">
+            {isSubPage && (
+              <Link
+                href={backHref}
+                className="flex items-center justify-center size-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-500 hover:text-white transition-all mr-1"
+              >
+                <ArrowLeft className="size-4" />
+              </Link>
+            )}
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <SunLogo className="size-5" />
+              <span className="text-base font-semibold tracking-tight text-white group-hover:text-amber-400 transition-colors">
+                krdfont
+              </span>
             </Link>
-          )}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <SunLogo className="size-5" />
-            <span className="text-base font-semibold tracking-tight text-white group-hover:text-amber-400 transition-colors">
-              krdfont
-            </span>
-          </Link>
+          </div>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
+                className="flex items-center gap-2 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all"
+              >
+                {link.icon}
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Hamburger (mobile) */}
+          <button
+            onClick={() => setOpen(!open)}
+            className="md:hidden flex items-center justify-center size-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-400 hover:text-white transition-all"
+            aria-label="Toggle menu"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
+      </header>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.external ? "_blank" : undefined}
-              rel={link.external ? "noopener noreferrer" : undefined}
-              className="flex items-center gap-2 text-sm text-neutral-500 hover:text-white px-3 py-1.5 rounded-lg hover:bg-white/[0.05] transition-all"
-            >
-              {link.icon}
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        {/* Hamburger (mobile) */}
-        <button
-          onClick={() => setOpen(!open)}
-          className="md:hidden flex items-center justify-center size-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-400 hover:text-white transition-all"
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
-      </div>
-
-      {/* Mobile menu overlay */}
+      {/* Mobile menu overlay — rendered OUTSIDE header to escape stacking context */}
       {open && (
-        <div className="md:hidden fixed inset-0 top-14 z-40 bg-black/95 backdrop-blur-2xl">
+        <div className="md:hidden fixed inset-0 top-14 z-[9999]" style={{ backgroundColor: '#000000' }}>
           <nav className="flex flex-col p-6 gap-2">
             {NAV_LINKS.map((link) => (
               <a
@@ -136,7 +132,7 @@ export default function Header() {
                 target={link.external ? "_blank" : undefined}
                 rel={link.external ? "noopener noreferrer" : undefined}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 text-lg text-neutral-400 hover:text-white px-4 py-3.5 rounded-xl hover:bg-white/[0.05] transition-all"
+                className="flex items-center gap-3 text-lg text-neutral-300 hover:text-white px-4 py-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] transition-all"
               >
                 {link.icon}
                 {link.label}
@@ -165,6 +161,6 @@ export default function Header() {
           </nav>
         </div>
       )}
-    </header>
+    </>
   );
 }
