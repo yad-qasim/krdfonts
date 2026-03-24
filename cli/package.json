@@ -1,0 +1,31 @@
+{
+  "name": "krdfonts",
+  "version": "1.1.0",
+  "description": "Kurdish Font Library CLI — Install, remove, and manage Kurdish Unicode fonts locally.",
+  "bin": {
+    "krdfonts": "./bin/krdfonts.js"
+  },
+  "keywords": [
+    "kurdish",
+    "fonts",
+    "unicode",
+    "sorani",
+    "kurmanji",
+    "font-face",
+    "cli"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ]
+}
