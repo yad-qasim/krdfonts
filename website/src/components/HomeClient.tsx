@@ -141,6 +141,7 @@ export default function HomeClient({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          
           className="text-center py-20"
         >
           <Search className="size-8 text-neutral-700 mx-auto mb-3" />
