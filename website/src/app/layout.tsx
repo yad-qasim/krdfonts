@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.svg",
     apple: "/favicon.svg",
   },
-  metadataBase: new URL("https://krdfonts.vercel.app"),
+  metadataBase: new URL("https://krdfonts.yadqasim.dev"),
   openGraph: {
     title: "krdfont — Kurdish Font Library",
     description:

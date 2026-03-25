@@ -4,7 +4,7 @@ const https = require("https");
 const http = require("http");
 
 const DEFAULT_REGISTRY_URL =
-  process.env.KRDFONTS_REGISTRY || "https://krdfonts.vercel.app/api/fonts.json";
+  process.env.KRDFONTS_REGISTRY || "https://krdfonts.yadqasim.dev/api/fonts.json";
 
 // Detect project type and determine fonts directory
 function detectFontsDir() {

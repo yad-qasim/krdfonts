@@ -71,7 +71,7 @@ body {
 
 ## Environment Variables
 
-- `KRDFONTS_REGISTRY` — Override the font registry URL (default: `https://krdfonts.vercel.app/api/fonts.json`)
+- `KRDFONTS_REGISTRY` — Override the font registry URL (default: `https://krdfonts.yadqasim.dev/api/fonts.json`)
 
 ## License
 
