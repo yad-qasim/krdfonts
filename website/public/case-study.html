@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>krdfont — Technical Case Study | Yad Qasim</title>
+  <meta name="description" content="A deep technical case study of krdfont — the open-source Kurdish Font Library serving 972 fonts across 20 collections via a modern web platform and zero-dependency CLI tool." />
+  <meta name="author" content="Yad Qasim" />
+  <meta property="og:title" content="krdfont — Technical Case Study" />
+  <meta property="og:description" content="Deep technical analysis of building a Kurdish font ecosystem: 972 fonts, 20 collections, a Next.js 16 web platform, and a zero-dependency npm CLI." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://krdfonts.yadqasim.dev/case-study.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #000000;
+      --bg-elevated: #0a0a0a;
+      --bg-card: #111111;
+      --bg-code: #0d0d0d;
+      --border: rgba(255,255,255,0.06);
+      --border-strong: rgba(255,255,255,0.1);
+      --text-primary: #f5f5f5;
+      --text-secondary: #a3a3a3;
+      --text-muted: #525252;
+      --text-dimmed: #404040;
+      --accent: #f59e0b;
+      --accent-dim: rgba(245,158,11,0.15);
+      --red: #ef4444;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    ::selection { background: var(--accent-dim); color: var(--accent); }
+
+    a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
+    a:hover { color: #fbbf24; }
+
+    /* ── Layout ── */
+    .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+    .wide-container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ── Header / Nav ── */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(20px) saturate(1.5);
+      border-bottom: 1px solid var(--border);
+    }
+    .site-header .inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      height: 56px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .site-header .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 15px; color: var(--text-primary);
+      text-decoration: none;
+    }
+    .site-header .logo:hover { color: var(--accent); }
+    .site-header .logo svg { width: 20px; height: 20px; }
+    .site-header nav { display: flex; gap: 4px; }
+    .site-header nav a {
+      font-size: 13px; color: var(--text-secondary); padding: 6px 12px;
+      border-radius: 8px; transition: all 0.2s;
+    }
+    .site-header nav a:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 100px 0 80px; text-align: center;
+      background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(245,158,11,0.06) 0%, transparent 70%);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 500; color: var(--accent);
+      background: var(--accent-dim); border: 1px solid rgba(245,158,11,0.2);
+      padding: 5px 14px; border-radius: 100px; margin-bottom: 28px;
+      font-family: var(--font-mono); letter-spacing: 0.02em;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .hero h1 {
+      font-size: clamp(42px, 6vw, 72px); font-weight: 800; letter-spacing: -0.04em;
+      line-height: 1.05; margin-bottom: 20px;
+      background: linear-gradient(180deg, #ffffff 30%, #737373 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero .subtitle {
+      font-size: 17px; color: var(--text-secondary); max-width: 560px;
+      margin: 0 auto 36px; line-height: 1.6;
+    }
+    .hero-meta {
+      display: flex; justify-content: center; gap: 32px; flex-wrap: wrap;
+      font-size: 13px; color: var(--text-muted);
+    }
+    .hero-meta .item { display: flex; align-items: center; gap: 6px; }
+    .hero-meta .num { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    /* ── Author ── */
+    .author-bar {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 24px 0; margin-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .author-bar .avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--red), #b91c1c);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .author-bar .info { text-align: left; }
+    .author-bar .info .name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .author-bar .info .role { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Section ── */
+    .section { padding: 80px 0; border-top: 1px solid var(--border); }
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 12px; font-family: var(--font-mono);
+    }
+    .section h2 {
+      font-size: 28px; font-weight: 700; letter-spacing: -0.025em;
+      margin-bottom: 16px; line-height: 1.2;
+    }
+    .section .lead {
+      font-size: 15px; color: var(--text-secondary); max-width: 640px;
+      margin-bottom: 40px; line-height: 1.7;
+    }
+    .section h3 {
+      font-size: 18px; font-weight: 600; letter-spacing: -0.01em;
+      margin: 40px 0 12px; color: var(--text-primary);
+    }
+    .section p { color: var(--text-secondary); font-size: 15px; margin-bottom: 16px; }
+
+    /* ── Code Blocks ── */
+    pre {
+      background: var(--bg-code); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px; overflow-x: auto;
+      font-family: var(--font-mono); font-size: 13px; line-height: 1.7;
+      color: var(--text-secondary); margin: 20px 0 28px; position: relative;
+    }
+    pre .filename {
+      position: absolute; top: 0; left: 0; right: 0;
+      padding: 8px 24px; font-size: 11px; color: var(--text-dimmed);
+      border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+      border-radius: 12px 12px 0 0; font-family: var(--font-mono);
+    }
+    pre.has-filename { padding-top: 48px; }
+    code { font-family: var(--font-mono); }
+    .inline-code {
+      font-family: var(--font-mono); font-size: 13px;
+      background: rgba(255,255,255,0.06); padding: 2px 7px;
+      border-radius: 5px; color: var(--accent); border: 1px solid var(--border);
+    }
+
+    /* syntax colors */
+    .kw { color: #c084fc; }
+    .fn { color: #60a5fa; }
+    .str { color: #34d399; }
+    .cm { color: #525252; font-style: italic; }
+    .num { color: #f59e0b; }
+    .type { color: #38bdf8; }
+    .op { color: #a3a3a3; }
+    .prop { color: #fb923c; }
+    .tag { color: #f472b6; }
+    .attr { color: #a78bfa; }
+
+    /* ── Cards ── */
+    .card-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px; margin: 24px 0 32px;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .card .icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px; font-size: 18px;
+    }
+    .card .title { font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+    .card .desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ── Stats ── */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px; background: var(--border); border-radius: 14px;
+      overflow: hidden; margin: 24px 0 32px; border: 1px solid var(--border);
+    }
+    .stat {
+      background: var(--bg-card); padding: 24px; text-align: center;
+    }
+    .stat .value {
+      font-size: 28px; font-weight: 800; letter-spacing: -0.03em;
+      color: var(--text-primary); font-variant-numeric: tabular-nums;
+    }
+    .stat .label {
+      font-size: 12px; color: var(--text-muted); margin-top: 4px;
+      font-family: var(--font-mono); letter-spacing: 0.02em;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; margin: 24px 0 32px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead { background: rgba(255,255,255,0.03); }
+    th {
+      padding: 12px 20px; text-align: left; font-weight: 600;
+      color: var(--text-muted); font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.06em; border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 14px 20px; border-bottom: 1px solid var(--border);
+      color: var(--text-secondary); vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--text-primary); font-weight: 500; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* ── Diagram / Flow ── */
+    .flow {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin: 24px 0 32px; font-size: 13px; font-family: var(--font-mono);
+    }
+    .flow .node {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; color: var(--text-primary);
+      font-weight: 500; white-space: nowrap;
+    }
+    .flow .arrow { color: var(--text-dimmed); font-size: 16px; }
+
+    /* ── Callout ── */
+    .callout {
+      background: var(--accent-dim); border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 12px; padding: 20px 24px; margin: 24px 0 32px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .callout.red { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); }
+    .callout.green { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.2); }
+    .callout .icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .callout .text { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+    .callout .text strong { color: var(--text-primary); }
+
+    /* ── TOC ── */
+    .toc {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 32px; margin: 40px 0;
+    }
+    .toc .toc-title {
+      font-size: 12px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 16px;
+      font-family: var(--font-mono);
+    }
+    .toc ol { list-style: none; counter-reset: toc; }
+    .toc ol li { counter-increment: toc; margin-bottom: 8px; }
+    .toc ol li a {
+      font-size: 14px; color: var(--text-secondary); display: flex;
+      align-items: center; gap: 10px; padding: 4px 0; transition: color 0.2s;
+    }
+    .toc ol li a::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-dimmed);
+      width: 24px; text-align: right; flex-shrink: 0;
+    }
+    .toc ol li a:hover { color: var(--accent); }
+
+    /* ── Footer ── */
+    .site-footer {
+      padding: 60px 0; border-top: 1px solid var(--border); text-align: center;
+    }
+    .site-footer .links { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+    .site-footer .links a { font-size: 13px; color: var(--text-muted); }
+    .site-footer .links a:hover { color: var(--text-primary); }
+    .site-footer .copy { font-size: 12px; color: var(--text-dimmed); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .hero { padding: 60px 0 50px; }
+      .hero h1 { font-size: 36px; }
+      .hero-meta { gap: 16px; }
+      .section { padding: 50px 0; }
+      .section h2 { font-size: 22px; }
+      .card-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      pre { padding: 16px; font-size: 12px; }
+      .flow { flex-direction: column; align-items: flex-start; }
+      .flow .arrow { transform: rotate(90deg); }
+      .site-header nav { display: none; }
+      table { font-size: 12px; }
+      th, td { padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════ HEADER ═══════════════════ -->
+  <header class="site-header">
+    <div class="inner">
+      <a href="https://krdfonts.yadqasim.dev" class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#F59E0B" d="M12 18a6 6 0 1 1 0-12a6 6 0 0 1 0 12M11 1h2v3h-2zm0 19h2v3h-2zM3.515 4.929l1.414-1.414L7.05 5.636L5.636 7.05zM16.95 18.364l1.414-1.414l2.121 2.121l-1.414 1.414zm2.121-14.85l1.414 1.415l-2.121 2.121l-1.414-1.414zM5.636 16.95l1.414 1.414l-2.121 2.121l-1.414-1.414zM23 11v2h-3v-2zM4 11v2H1v-2z"/></svg>
+        krdfont
+      </a>
+      <nav>
+        <a href="https://krdfonts.yadqasim.dev">Live Site</a>
+        <a href="https://www.npmjs.com/package/krdfonts">npm</a>
+        <a href="https://github.com/yad-anakin/krdfonts">GitHub</a>
+        <a href="https://yadqasim.dev">Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge"><span class="dot"></span> Technical Case Study</div>
+      <h1>krdfont</h1>
+      <p class="subtitle">
+        An open-source Kurdish font ecosystem — a curated library of 972 Unicode fonts across 20 collections,
+        served through a high-performance Next.js web platform and a zero-dependency npm CLI tool.
+      </p>
+      <div class="hero-meta">
+        <div class="item"><span class="num">972</span> fonts</div>
+        <div class="item"><span class="num">20</span> collections</div>
+        <div class="item"><span class="num">213</span> MB served</div>
+        <div class="item"><span class="num">3.8</span> kB CLI</div>
+        <div class="item"><span class="num">25</span> MB build</div>
+      </div>
+
+      <div class="author-bar">
+        <div class="avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48"><g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="m24 27l-10-6l-10 6v12l10 6l10-6zm20 0l-10-6l-10 6v12l10 6l10-6z"/><path d="M34 9L24 3L14 9v12l10 6l10-6z"/></g></svg>
+        </div>
+        <div class="info">
+          <div class="name"><a href="https://yadqasim.dev" style="color:inherit">Yad Qasim</a></div>
+          <div class="role">Software Engineer &amp; Designer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ TOC ═══════════════════ -->
+  <div class="container">
+    <div class="toc">
+      <div class="toc-title">Table of Contents</div>
+      <ol>
+        <li><a href="#overview">Project Overview &amp; Motivation</a></li>
+        <li><a href="#architecture">System Architecture</a></li>
+        <li><a href="#monorepo">Monorepo Structure</a></li>
+        <li><a href="#stack">Technology Stack</a></li>
+        <li><a href="#font-pipeline">Font Processing Pipeline</a></li>
+        <li><a href="#web-platform">Web Platform Deep-Dive</a></li>
+        <li><a href="#api-layer">API Layer &amp; Font Serving</a></li>
+        <li><a href="#cli-tool">CLI Tool — Zero-Dependency Architecture</a></li>
+        <li><a href="#build-optimization">Build Optimization: 1 GB → 25 MB</a></li>
+        <li><a href="#responsive">Responsive Design &amp; UX</a></li>
+        <li><a href="#collections">Font Collections Catalogue</a></li>
+        <li><a href="#deployment">Deployment &amp; Infrastructure</a></li>
+        <li><a href="#conclusion">Conclusion &amp; Future Work</a></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ §1 OVERVIEW ═══════════════════ -->
+  <section class="section" id="overview">
+    <div class="container">
+      <div class="section-label">01 — Overview</div>
+      <h2>Project Overview &amp; Motivation</h2>
+      <p class="lead">
+        Kurdish digital typography has long suffered from fragmentation — fonts scattered across blogs, social media groups, and personal websites with inconsistent naming, broken Unicode mappings, and no package management. <strong>krdfont</strong> was created to solve this by building a centralized, developer-friendly ecosystem.
+      </p>
+      <p>
+        The project provides three core interfaces: a <strong>web platform</strong> for browsing, previewing, and downloading fonts; a <strong>CLI tool</strong> for programmatic installation into any JavaScript project; and a <strong>REST API</strong> that serves as the registry backbone for both. Every font in the library supports full Unicode for Kurdish (Sorani &amp; Kurmanji), Arabic, and Persian — ensuring broad RTL language compatibility.
+      </p>
+      <p>
+        The challenge was not merely collecting fonts, but building infrastructure that could serve <strong>213 MB of binary font data</strong> reliably at scale, while keeping the developer experience as simple as a single <span class="inline-code">npx</span> command.
+      </p>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="value">972</div><div class="label">Total Fonts</div></div>
+        <div class="stat"><div class="value">20</div><div class="label">Collections</div></div>
+        <div class="stat"><div class="value">213 MB</div><div class="label">Font Data</div></div>
+        <div class="stat"><div class="value">3.8 kB</div><div class="label">CLI Package</div></div>
+        <div class="stat"><div class="value">v1.1.1</div><div class="label">npm Version</div></div>
+        <div class="stat"><div class="value">25 MB</div><div class="label">Build Output</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §2 ARCHITECTURE ═══════════════════ -->
+  <section class="section" id="architecture">
+    <div class="container">
+      <div class="section-label">02 — Architecture</div>
+      <h2>System Architecture</h2>
+      <p class="lead">
+        krdfont follows a three-layer architecture: a <strong>static font asset layer</strong>, a <strong>metadata generation layer</strong>, and a <strong>presentation layer</strong>. Each is decoupled and can evolve independently.
+      </p>
+
+      <div class="flow">
+        <div class="node">fonts/</div>
+        <div class="arrow">→</div>
+        <div class="node">generate-fonts-data.js</div>
+        <div class="arrow">→</div>
+        <div class="node">fonts-data.json</div>
+        <div class="arrow">→</div>
+        <div class="node">Next.js App</div>
+        <div class="arrow">→</div>
+        <div class="node">Vercel CDN</div>
+      </div>
+
+      <div class="flow">
+        <div class="node">fonts/</div>
+        <div class="arrow">→</div>
+        <div class="node">copy-fonts.js</div>
+        <div class="arrow">→</div>
+        <div class="node">public/fonts/</div>
+        <div class="arrow">→</div>
+        <div class="node">Static Serving</div>
+      </div>
+
+      <div class="flow">
+        <div class="node">API /fonts.json</div>
+        <div class="arrow">→</div>
+        <div class="node">CLI fetches registry</div>
+        <div class="arrow">→</div>
+        <div class="node">CLI downloads fonts</div>
+        <div class="arrow">→</div>
+        <div class="node">Local project</div>
+      </div>
+
+      <p>
+        The critical insight is the <strong>build-time/runtime separation</strong>. All filesystem operations (scanning directories, reading font metadata) happen at build time via Node.js scripts. At runtime, the Next.js application reads only from a pre-generated JSON file — no <span class="inline-code">fs</span> module, no dynamic file access, no bundled binaries. This architectural decision is what ultimately enabled the project to deploy on Vercel's serverless infrastructure.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §3 MONOREPO ═══════════════════ -->
+  <section class="section" id="monorepo">
+    <div class="container">
+      <div class="section-label">03 — Structure</div>
+      <h2>Monorepo Structure</h2>
+      <p>The project is organized as a monorepo with three top-level directories, each with a distinct responsibility:</p>
+
+      <pre class="has-filename"><span class="filename">Project Root</span>
+<span class="cm">krdfonts/</span>
+├── <span class="str">cli/</span>                          <span class="cm"># npm package (krdfonts@1.1.1)</span>
+│   ├── bin/krdfonts.js              <span class="cm"># CLI entry point (#!/usr/bin/env node)</span>
+│   ├── lib/commands.js              <span class="cm"># install, remove, init, list commands</span>
+│   ├── package.json                 <span class="cm"># Zero dependencies, 3.8 kB published</span>
+│   └── README.md
+├── <span class="str">fonts/</span>                        <span class="cm"># 213 MB — 20 directories, 972 font files</span>
+│   ├── abd-kurdish-unicode-fonts/   <span class="cm"># 23 fonts (.ttf)</span>
+│   ├── rudaw-fonts/                 <span class="cm"># 2 fonts (.ttf)</span>
+│   ├── uniqaidar-kurdish-fonts/     <span class="cm"># 150 fonts (.ttf)</span>
+│   ├── unisalar-kurdish-fonts/      <span class="cm"># 255 fonts (.ttf)</span>
+│   └── ... (16 more collections)
+└── <span class="str">website/</span>                      <span class="cm"># Next.js 16 application</span>
+    ├── scripts/
+    │   ├── generate-fonts-data.js   <span class="cm"># Build-time metadata scanner</span>
+    │   └── copy-fonts.js            <span class="cm"># Build-time font copier</span>
+    ├── src/
+    │   ├── app/                     <span class="cm"># Next.js App Router pages</span>
+    │   │   ├── api/                 <span class="cm"># REST API routes</span>
+    │   │   ├── fonts/[slug]/        <span class="cm"># Category pages</span>
+    │   │   └── fonts/[slug]/[font]/ <span class="cm"># Font detail pages</span>
+    │   ├── components/              <span class="cm"># React components</span>
+    │   └── lib/fonts.ts             <span class="cm"># Runtime font utilities (no fs!)</span>
+    ├── public/fonts/                <span class="cm"># Generated at build time</span>
+    └── next.config.ts</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §4 STACK ═══════════════════ -->
+  <section class="section" id="stack">
+    <div class="container">
+      <div class="section-label">04 — Stack</div>
+      <h2>Technology Stack</h2>
+
+      <div class="card-grid">
+        <div class="card">
+          <div class="icon" style="background:rgba(255,255,255,0.05);">⚡</div>
+          <div class="title">Next.js 16.2.1</div>
+          <div class="desc">App Router, Server Components, Turbopack, React 19.2.4. Dynamic and static rendering with generateStaticParams.</div>
+        </div>
+        <div class="card">
+          <div class="icon" style="background:rgba(56,189,248,0.1);">🎨</div>
+          <div class="title">Tailwind CSS v4</div>
+          <div class="desc">Utility-first styling with PostCSS integration, custom theming, dark-first design system, responsive breakpoints.</div>
+        </div>
+        <div class="card">
+          <div class="icon" style="background:rgba(168,85,247,0.1);">🎬</div>
+          <div class="title">Framer Motion</div>
+          <div class="desc">Production-ready animations — page transitions, staggered grid reveals, smooth opacity/transform interpolations.</div>
+        </div>
+        <div class="card">
+          <div class="icon" style="background:rgba(245,158,11,0.1);">📦</div>
+          <div class="title">npm CLI (0 deps)</div>
+          <div class="desc">Pure Node.js using only built-in modules: fs, path, https, http. 3.8 kB compressed, supports Node ≥ 16.</div>
+        </div>
+        <div class="card">
+          <div class="icon" style="background:rgba(16,185,129,0.1);">🚀</div>
+          <div class="title">Vercel Edge</div>
+          <div class="desc">Serverless deployment with global CDN, automatic HTTPS, edge caching for static font assets.</div>
+        </div>
+        <div class="card">
+          <div class="icon" style="background:rgba(239,68,68,0.1);">🔤</div>
+          <div class="title">Unicode RTL</div>
+          <div class="desc">Full support for Sorani, Kurmanji, Arabic, and Persian — with bidirectional text rendering via dir="auto".</div>
+        </div>
+      </div>
+
+      <h3>Full Dependency Manifest</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>Version</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>next</td><td class="mono">16.2.1</td><td>Framework — App Router, SSR, API routes</td></tr>
+            <tr><td>react / react-dom</td><td class="mono">19.2.4</td><td>UI runtime — Server &amp; Client Components</td></tr>
+            <tr><td>tailwindcss</td><td class="mono">^4</td><td>Utility-first CSS framework</td></tr>
+            <tr><td>framer-motion</td><td class="mono">^12.38.0</td><td>Declarative animations &amp; page transitions</td></tr>
+            <tr><td>lucide-react</td><td class="mono">^1.0.1</td><td>Icon library — 1000+ SVG icons as React components</td></tr>
+            <tr><td>react-icons</td><td class="mono">^5.6.0</td><td>Brand icons (npm, GitHub logos)</td></tr>
+            <tr><td>class-variance-authority</td><td class="mono">^0.7.1</td><td>Component variant management</td></tr>
+            <tr><td>clsx / tailwind-merge</td><td class="mono">^2.1 / ^3.5</td><td>Conditional class merging utilities</td></tr>
+            <tr><td>@base-ui/react</td><td class="mono">^1.3.0</td><td>Headless UI primitives</td></tr>
+            <tr><td>shadcn</td><td class="mono">^4.1.0</td><td>Component scaffolding toolchain</td></tr>
+            <tr><td>typescript</td><td class="mono">^5</td><td>Static type checking with strict mode</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §5 FONT PIPELINE ═══════════════════ -->
+  <section class="section" id="font-pipeline">
+    <div class="container">
+      <div class="section-label">05 — Font Pipeline</div>
+      <h2>Font Processing Pipeline</h2>
+      <p class="lead">
+        At build time, two Node.js scripts transform raw font directories into a structured, optimized dataset. This is the core innovation that enables the entire system to work without runtime filesystem access.
+      </p>
+
+      <h3>Step 1: Metadata Generation</h3>
+      <p>
+        The <span class="inline-code">generate-fonts-data.js</span> script scans the <span class="inline-code">fonts/</span> directory, processing each subdirectory as a "collection." For every font file (<span class="inline-code">.ttf</span>, <span class="inline-code">.otf</span>, <span class="inline-code">.woff2</span>), it extracts:
+      </p>
+
+      <pre class="has-filename"><span class="filename">scripts/generate-fonts-data.js — Font metadata extraction</span>
+<span class="kw">function</span> <span class="fn">scanCategories</span>() {
+  <span class="kw">const</span> dirs = fs.<span class="fn">readdirSync</span>(SOURCE, { withFileTypes: <span class="num">true</span> });
+
+  <span class="kw">for</span> (<span class="kw">const</span> dir <span class="kw">of</span> dirs) {
+    <span class="kw">const</span> entries = fs.<span class="fn">readdirSync</span>(dirPath);
+
+    <span class="kw">for</span> (<span class="kw">const</span> entry <span class="kw">of</span> entries) {
+      <span class="kw">const</span> ext = path.<span class="fn">extname</span>(entry).<span class="fn">toLowerCase</span>();
+      <span class="kw">if</span> (![<span class="str">".ttf"</span>, <span class="str">".otf"</span>, <span class="str">".woff2"</span>].<span class="fn">includes</span>(ext)) <span class="kw">continue</span>;
+
+      fonts.<span class="fn">push</span>({
+        slug: <span class="fn">fontSlugFromFilename</span>(entry),       <span class="cm">// URL-safe identifier</span>
+        name: <span class="fn">prettifyFontName</span>(entry),           <span class="cm">// Human-readable name</span>
+        filename: entry,                          <span class="cm">// Original filename</span>
+        format: formatMap[ext],                   <span class="cm">// truetype | opentype | woff2</span>
+        weight: <span class="fn">guessWeight</span>(entry),              <span class="cm">// Inferred from filename</span>
+        style: <span class="fn">guessStyle</span>(entry),                <span class="cm">// normal | italic</span>
+      });
+    }
+  }
+}</pre>
+
+      <h3>Weight Inference Algorithm</h3>
+      <p>Since Kurdish fonts rarely include OpenType metadata tables, we infer font weight from filename patterns using a cascading keyword match:</p>
+
+      <pre class="has-filename"><span class="filename">scripts/generate-fonts-data.js — Weight detection heuristic</span>
+<span class="kw">function</span> <span class="fn">guessWeight</span>(filename) {
+  <span class="kw">const</span> lower = filename.<span class="fn">toLowerCase</span>();
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"thin"</span>) || lower.<span class="fn">includes</span>(<span class="str">"hairline"</span>))     <span class="kw">return</span> <span class="str">"100"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"extralight"</span>) || lower.<span class="fn">includes</span>(<span class="str">"ultralight"</span>)) <span class="kw">return</span> <span class="str">"200"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"light"</span>))                                  <span class="kw">return</span> <span class="str">"300"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"medium"</span>))                                 <span class="kw">return</span> <span class="str">"500"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"semibold"</span>))                               <span class="kw">return</span> <span class="str">"600"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"extrabold"</span>))                              <span class="kw">return</span> <span class="str">"800"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"black"</span>) || lower.<span class="fn">includes</span>(<span class="str">"heavy"</span>))       <span class="kw">return</span> <span class="str">"900"</span>;
+  <span class="kw">if</span> (lower.<span class="fn">includes</span>(<span class="str">"bold"</span>))                                   <span class="kw">return</span> <span class="str">"700"</span>;
+  <span class="kw">return</span> <span class="str">"400"</span>;  <span class="cm">// default: Regular</span>
+}</pre>
+
+      <h3>Step 2: Static Asset Copy</h3>
+      <p>
+        The <span class="inline-code">copy-fonts.js</span> script performs a recursive directory copy from <span class="inline-code">fonts/</span> to <span class="inline-code">website/public/fonts/</span>. This places font files within Next.js's static asset directory, which Vercel's CDN serves directly — bypassing serverless functions entirely.
+      </p>
+
+      <pre class="has-filename"><span class="filename">scripts/copy-fonts.js — Recursive directory copy</span>
+<span class="kw">const</span> SOURCE = path.<span class="fn">join</span>(__dirname, <span class="str">".."</span>, <span class="str">".."</span>, <span class="str">"fonts"</span>);
+<span class="kw">const</span> DEST   = path.<span class="fn">join</span>(__dirname, <span class="str">".."</span>, <span class="str">"public"</span>, <span class="str">"fonts"</span>);
+
+<span class="kw">function</span> <span class="fn">copyDir</span>(src, dest) {
+  <span class="kw">if</span> (fs.<span class="fn">existsSync</span>(dest)) fs.<span class="fn">rmSync</span>(dest, { recursive: <span class="num">true</span> });
+  fs.<span class="fn">mkdirSync</span>(dest, { recursive: <span class="num">true</span> });
+
+  <span class="kw">for</span> (<span class="kw">const</span> entry <span class="kw">of</span> fs.<span class="fn">readdirSync</span>(src, { withFileTypes: <span class="num">true</span> })) {
+    entry.<span class="fn">isDirectory</span>()
+      ? <span class="fn">copyDir</span>(srcPath, destPath)
+      : fs.<span class="fn">copyFileSync</span>(srcPath, destPath);
+  }
+}</pre>
+
+      <h3>Output: fonts-data.json</h3>
+      <p>The final output is a structured JSON manifest consumed at runtime:</p>
+
+      <pre class="has-filename"><span class="filename">src/lib/fonts-data.json — Generated manifest (truncated)</span>
+{
+  <span class="prop">"categories"</span>: [
+    {
+      <span class="prop">"slug"</span>: <span class="str">"abd-kurdish-unicode-fonts"</span>,
+      <span class="prop">"name"</span>: <span class="str">"Abd Kurdish Unicode Fonts"</span>,
+      <span class="prop">"dirName"</span>: <span class="str">"abd-kurdish-unicode-fonts"</span>,
+      <span class="prop">"languages"</span>: [<span class="str">"Kurdish (Sorani)"</span>, <span class="str">"Kurdish (Kurmanji)"</span>, <span class="str">"Arabic"</span>, <span class="str">"Persian"</span>],
+      <span class="prop">"fonts"</span>: [
+        {
+          <span class="prop">"slug"</span>: <span class="str">"abd-hana-bold"</span>,
+          <span class="prop">"name"</span>: <span class="str">"Abd Hana Bold"</span>,
+          <span class="prop">"filename"</span>: <span class="str">"ABD_HANA_BOLD.ttf"</span>,
+          <span class="prop">"format"</span>: <span class="str">"truetype"</span>,
+          <span class="prop">"weight"</span>: <span class="str">"700"</span>,
+          <span class="prop">"style"</span>: <span class="str">"normal"</span>
+        }
+      ],
+      <span class="prop">"fontCount"</span>: <span class="num">23</span>
+    }
+  ],
+  <span class="prop">"totalFonts"</span>: <span class="num">972</span>,
+  <span class="prop">"generatedAt"</span>: <span class="str">"2026-03-25T..."</span>
+}</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §6 WEB PLATFORM ═══════════════════ -->
+  <section class="section" id="web-platform">
+    <div class="container">
+      <div class="section-label">06 — Web Platform</div>
+      <h2>Web Platform Deep-Dive</h2>
+      <p class="lead">
+        The website leverages the Next.js 16 App Router with a hybrid rendering strategy — server components for data fetching and SEO, client components for interactivity.
+      </p>
+
+      <h3>Runtime Font Access (No fs!)</h3>
+      <p>
+        The runtime <span class="inline-code">fonts.ts</span> module imports the pre-generated JSON file as a static ES module. This is the key to avoiding serverless function bloat:
+      </p>
+
+      <pre class="has-filename"><span class="filename">src/lib/fonts.ts — Runtime font utilities</span>
+<span class="kw">import</span> fontsData <span class="kw">from</span> <span class="str">"./fonts-data.json"</span>;
+
+<span class="kw">export interface</span> <span class="type">IndividualFont</span> {
+  slug: <span class="type">string</span>;  name: <span class="type">string</span>;  filename: <span class="type">string</span>;
+  format: <span class="str">"truetype"</span> | <span class="str">"opentype"</span> | <span class="str">"woff2"</span>;
+  weight: <span class="type">string</span>;  style: <span class="type">string</span>;
+}
+
+<span class="kw">const</span> categories = fontsData.categories <span class="kw">as</span> <span class="type">FontCategory</span>[];
+
+<span class="kw">export function</span> <span class="fn">findCategory</span>(slug: <span class="type">string</span>) {
+  <span class="kw">return</span> categories.<span class="fn">find</span>(c => c.slug === slug);
+}
+
+<span class="kw">export function</span> <span class="fn">generateFontFaceCss</span>(categorySlug: <span class="type">string</span>) {
+  <span class="kw">const</span> category = <span class="fn">findCategory</span>(categorySlug);
+  <span class="kw">let</span> css = <span class="str">""</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> font <span class="kw">of</span> category.fonts) {
+    css += <span class="str">`@font-face {
+  font-family: '${font.slug}';
+  src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');
+  font-display: swap;
+}`</span>;
+  }
+  <span class="kw">return</span> css;
+}</pre>
+
+      <h3>Font Detail Page — Server Component</h3>
+      <p>Each font has a dedicated page with server-side data fetching, CSS injection, and font preloading:</p>
+
+      <pre class="has-filename"><span class="filename">src/app/fonts/[slug]/[font]/page.tsx</span>
+<span class="kw">export default async function</span> <span class="fn">FontDetailPage</span>({ params }) {
+  <span class="kw">const</span> { slug, font: fontSlug } = <span class="kw">await</span> params;
+  <span class="kw">const</span> result = <span class="fn">findFont</span>(slug, fontSlug);
+  <span class="kw">const</span> fontCss = <span class="fn">generateFontFaceCss</span>(slug);
+
+  <span class="kw">return</span> (
+    &lt;&gt;
+      <span class="cm">{/* Inline @font-face CSS for immediate availability */}</span>
+      &lt;<span class="tag">style</span> <span class="attr">dangerouslySetInnerHTML</span>={{ __html: fontCss }} /&gt;
+
+      <span class="cm">{/* Preload the specific font file for faster rendering */}</span>
+      &lt;<span class="tag">link</span>
+        <span class="attr">rel</span>=<span class="str">"preload"</span>
+        <span class="attr">href</span>={<span class="str">`/fonts/${result.category.dirName}/${result.font.filename}`</span>}
+        <span class="attr">as</span>=<span class="str">"font"</span>
+        <span class="attr">crossOrigin</span>=<span class="str">"anonymous"</span>
+      /&gt;
+
+      &lt;<span class="tag">FontDetailClient</span> ... /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+
+      <h3>Dynamic Font Preview with Loading Indicator</h3>
+      <p>The client-side preview uses the Font Loading API to detect when a font is ready:</p>
+
+      <pre class="has-filename"><span class="filename">src/components/FontLoadingIndicator.tsx</span>
+<span class="kw">export default function</span> <span class="fn">FontLoadingIndicator</span>({ fontSlug }) {
+  <span class="kw">const</span> [isLoading, setIsLoading] = <span class="fn">useState</span>(<span class="num">true</span>);
+
+  <span class="fn">useEffect</span>(() =&gt; {
+    <span class="kw">const</span> fonts = document.fonts;
+    <span class="kw">if</span> (fonts.<span class="fn">check</span>(<span class="str">`12px "${fontSlug}"`</span>)) {
+      <span class="fn">setIsLoading</span>(<span class="num">false</span>);
+    } <span class="kw">else</span> {
+      fonts.<span class="fn">addEventListener</span>(<span class="str">'load'</span>, () =&gt; {
+        <span class="kw">if</span> (fonts.<span class="fn">check</span>(<span class="str">`12px "${fontSlug}"`</span>)) <span class="fn">setIsLoading</span>(<span class="num">false</span>);
+      });
+    }
+  }, [fontSlug]);
+}</pre>
+
+      <h3>Font Stack Fallback Strategy</h3>
+      <p>To prevent FOIT (Flash of Invisible Text), fonts cascade through a carefully chosen fallback stack:</p>
+
+      <pre><span class="kw">export function</span> <span class="fn">getFontStack</span>(fontSlug: <span class="type">string</span>): <span class="type">string</span> {
+  <span class="kw">return</span> <span class="str">`'${fontSlug}', 'Inter', 'Segoe UI', 'Noto Sans Arabic', 'Arial Unicode MS', system-ui, sans-serif`</span>;
+}</pre>
+
+      <p>
+        Combined with <span class="inline-code">font-display: swap</span> in every <span class="inline-code">@font-face</span> rule, this ensures text is always visible — rendered first in Inter (already loaded via Google Fonts), then swapped to the Kurdish font when it arrives.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §7 API LAYER ═══════════════════ -->
+  <section class="section" id="api-layer">
+    <div class="container">
+      <div class="section-label">07 — API</div>
+      <h2>API Layer &amp; Font Serving</h2>
+      <p class="lead">
+        The API is built entirely with Next.js Route Handlers. It serves three endpoints:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">/api/fonts.json</td><td>GET</td><td>Full font registry — category list with all font metadata. Used by the CLI and web UI.</td></tr>
+            <tr><td class="mono">/api/font-file/[slug]/[file]</td><td>GET</td><td>302 redirect to static font file at <span class="inline-code">/fonts/{dir}/{file}</span>. Immutable caching.</td></tr>
+            <tr><td class="mono">/api/download/[slug]</td><td>GET</td><td>302 redirect to static font for download. Accepts <span class="inline-code">?font=filename</span> query.</td></tr>
+            <tr><td class="mono">/api/css/[slug]</td><td>GET</td><td>Returns generated <span class="inline-code">@font-face</span> CSS for a collection. Immutable cache headers.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Font-File Route — Redirect Pattern</h3>
+      <p>
+        The font-file API route uses a <strong>302 redirect</strong> to the static asset instead of reading and streaming the file. This eliminates serverless function payload while preserving the clean API URL structure:
+      </p>
+
+      <pre class="has-filename"><span class="filename">src/app/api/font-file/[fontSlug]/[filename]/route.ts</span>
+<span class="kw">export async function</span> <span class="fn">GET</span>(_request, { params }) {
+  <span class="kw">const</span> { fontSlug, filename } = <span class="kw">await</span> params;
+  <span class="kw">const</span> dirName = <span class="fn">getOriginalDirName</span>(fontSlug);
+
+  <span class="cm">// Redirect to static font file — Vercel CDN handles the rest</span>
+  <span class="kw">const</span> staticUrl = <span class="str">`/fonts/${dirName}/${decodedFilename}`</span>;
+
+  <span class="kw">return</span> NextResponse.<span class="fn">redirect</span>(<span class="kw">new</span> <span class="fn">URL</span>(staticUrl, _request.url), {
+    status: <span class="num">302</span>,
+    headers: {
+      <span class="str">"Cache-Control"</span>: <span class="str">"public, max-age=31536000, immutable"</span>,
+      <span class="str">"Access-Control-Allow-Origin"</span>: <span class="str">"*"</span>,
+    },
+  });
+}</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §8 CLI TOOL ═══════════════════ -->
+  <section class="section" id="cli-tool">
+    <div class="container">
+      <div class="section-label">08 — CLI</div>
+      <h2>CLI Tool — Zero-Dependency Architecture</h2>
+      <p class="lead">
+        The <span class="inline-code">krdfonts</span> CLI is published on npm at 3.8 kB compressed — with <strong>zero external dependencies</strong>. It uses only Node.js built-in modules: <span class="inline-code">fs</span>, <span class="inline-code">path</span>, <span class="inline-code">https</span>, and <span class="inline-code">http</span>.
+      </p>
+
+      <h3>Usage</h3>
+      <pre>$ <span class="fn">npx krdfonts</span> install rudaw-fonts              <span class="cm"># Install entire collection (2 fonts)</span>
+$ <span class="fn">npx krdfonts</span> install rudaw-fonts/rudawbold     <span class="cm"># Install specific font</span>
+$ <span class="fn">npx krdfonts</span> list                               <span class="cm"># List all 20 collections</span>
+$ <span class="fn">npx krdfonts</span> remove rudaw-fonts                 <span class="cm"># Remove installed fonts</span>
+$ <span class="fn">npx krdfonts</span> init                               <span class="cm"># Initialize fonts directory</span></pre>
+
+      <h3>Smart Project Detection</h3>
+      <p>The CLI automatically detects the project type and places fonts in the correct directory:</p>
+
+      <pre class="has-filename"><span class="filename">cli/lib/commands.js — Framework-aware font directory detection</span>
+<span class="kw">function</span> <span class="fn">detectFontsDir</span>() {
+  <span class="kw">const</span> cwd = process.<span class="fn">cwd</span>();
+
+  <span class="cm">// Next.js → public/fonts</span>
+  <span class="kw">if</span> (fs.<span class="fn">existsSync</span>(path.<span class="fn">join</span>(cwd, <span class="str">"next.config.js"</span>)) ||
+      fs.<span class="fn">existsSync</span>(path.<span class="fn">join</span>(cwd, <span class="str">"next.config.ts"</span>)) ||
+      fs.<span class="fn">existsSync</span>(path.<span class="fn">join</span>(cwd, <span class="str">"next.config.mjs"</span>)))
+    <span class="kw">return</span> path.<span class="fn">join</span>(cwd, <span class="str">"public"</span>, <span class="str">"fonts"</span>);
+
+  <span class="cm">// Vite → public/fonts</span>
+  <span class="kw">if</span> (fs.<span class="fn">existsSync</span>(path.<span class="fn">join</span>(cwd, <span class="str">"vite.config.js"</span>)) ||
+      fs.<span class="fn">existsSync</span>(path.<span class="fn">join</span>(cwd, <span class="str">"vite.config.ts"</span>)))
+    <span class="kw">return</span> path.<span class="fn">join</span>(cwd, <span class="str">"public"</span>, <span class="str">"fonts"</span>);
+
+  <span class="cm">// Create React App → public/fonts</span>
+  <span class="kw">if</span> (pkg?.dependencies?.[<span class="str">"react-scripts"</span>])
+    <span class="kw">return</span> path.<span class="fn">join</span>(cwd, <span class="str">"public"</span>, <span class="str">"fonts"</span>);
+
+  <span class="cm">// Default → ./fonts</span>
+  <span class="kw">return</span> path.<span class="fn">join</span>(cwd, <span class="str">"fonts"</span>);
+}</pre>
+
+      <h3>HTTP Client — Redirect-Aware Fetch</h3>
+      <p>
+        Since we serve fonts via 302 redirects, the CLI includes a custom fetch implementation that follows redirects recursively:
+      </p>
+
+      <pre class="has-filename"><span class="filename">cli/lib/commands.js — Custom fetch with redirect support</span>
+<span class="kw">function</span> <span class="fn">fetch</span>(url) {
+  <span class="kw">return new</span> <span class="fn">Promise</span>((resolve, reject) =&gt; {
+    <span class="kw">const</span> client = url.<span class="fn">startsWith</span>(<span class="str">"https"</span>) ? https : http;
+    client.<span class="fn">get</span>(url, (res) =&gt; {
+      <span class="cm">// Follow redirects</span>
+      <span class="kw">if</span> (res.statusCode >= <span class="num">300</span> && res.statusCode < <span class="num">400</span> && res.headers.location) {
+        <span class="kw">return</span> <span class="fn">fetch</span>(res.headers.location).<span class="fn">then</span>(resolve).<span class="fn">catch</span>(reject);
+      }
+      <span class="kw">const</span> chunks = [];
+      res.<span class="fn">on</span>(<span class="str">"data"</span>, chunk =&gt; chunks.<span class="fn">push</span>(chunk));
+      res.<span class="fn">on</span>(<span class="str">"end"</span>, () =&gt; <span class="fn">resolve</span>(Buffer.<span class="fn">concat</span>(chunks)));
+    });
+  });
+}</pre>
+
+      <h3>Auto-Generated CSS</h3>
+      <p>After downloading, the CLI generates a <span class="inline-code">style.css</span> file with proper <span class="inline-code">@font-face</span> declarations — ready for direct import:</p>
+
+      <pre class="has-filename"><span class="filename">Generated: public/fonts/rudaw-fonts/style.css</span>
+<span class="kw">@font-face</span> {
+  <span class="prop">font-family</span>: <span class="str">'Rudaw Bold'</span>;
+  <span class="prop">src</span>: <span class="fn">url</span>(<span class="str">'./RudawBold.ttf'</span>) <span class="fn">format</span>(<span class="str">'truetype'</span>);
+  <span class="prop">font-weight</span>: <span class="num">700</span>;
+  <span class="prop">font-style</span>: normal;
+}</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §9 BUILD OPTIMIZATION ═══════════════════ -->
+  <section class="section" id="build-optimization">
+    <div class="container">
+      <div class="section-label">09 — Optimization</div>
+      <h2>Build Optimization: 1 GB → 25 MB</h2>
+      <p class="lead">
+        The most critical engineering challenge was reducing the serverless function bundle from <strong>over 1 GB</strong> to <strong>25 MB</strong> — a 97.5% reduction — to fit within Vercel's 250 MB unzipped limit.
+      </p>
+
+      <div class="callout red">
+        <div class="icon">🚨</div>
+        <div class="text">
+          <strong>The Problem:</strong> Vercel's serverless functions have a hard 250 MB unzipped size limit. The initial implementation used <span class="inline-code">fs.readFileSync()</span> in API routes to serve font files, causing Next.js to bundle all 213 MB of fonts into every serverless function via its file tracing algorithm (NFT). Combined with node_modules, the total exceeded 1 GB.
+        </div>
+      </div>
+
+      <h3>Root Cause Analysis</h3>
+      <p>
+        Next.js uses <a href="https://github.com/vercel/nft">@vercel/nft</a> (Node File Trace) to statically analyze which files each serverless function needs. When it encountered <span class="inline-code">fs.readFileSync</span> with a path derived from <span class="inline-code">path.join(FONTS_DIR, ...)</span>, it conservatively included the <em>entire</em> fonts directory in every function's bundle.
+      </p>
+
+      <h3>The Solution: Three-Phase Refactor</h3>
+
+      <p><strong>Phase 1 — Eliminate runtime <span class="inline-code">fs</span> operations.</strong> The entire <span class="inline-code">fonts.ts</span> module was rewritten to import a pre-generated JSON file instead of scanning the filesystem. This removed NFT's reason to include any font files.</p>
+
+      <p><strong>Phase 2 — Static asset serving.</strong> Font files are copied to <span class="inline-code">public/fonts/</span> at build time and served directly by Vercel's CDN. API routes were rewritten to return 302 redirects to these static URLs.</p>
+
+      <p><strong>Phase 3 — Explicit exclusions.</strong> The Next.js config was updated with <span class="inline-code">outputFileTracingExcludes</span> as a safety net:</p>
+
+      <pre class="has-filename"><span class="filename">next.config.ts — File tracing exclusions</span>
+<span class="kw">const</span> nextConfig: <span class="type">NextConfig</span> = {
+  <span class="prop">outputFileTracingExcludes</span>: {
+    <span class="str">"*"</span>: [
+      <span class="str">"fonts/**/*"</span>,
+      <span class="str">"**/fonts/**/*"</span>,
+      <span class="str">"**/*.ttf"</span>,
+      <span class="str">"**/*.otf"</span>,
+      <span class="str">"**/*.woff2"</span>,
+      <span class="str">"public/fonts/**/*"</span>
+    ],
+  },
+};</pre>
+
+      <div class="callout green">
+        <div class="icon">✅</div>
+        <div class="text">
+          <strong>Result:</strong> Build output dropped from <strong>1,009 MB → 25.43 MB</strong> (97.5% reduction). Serverless functions now contain only JavaScript code and the fonts-data.json manifest. Font files are served exclusively via Vercel's edge CDN with immutable cache headers.
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="value" style="color:#ef4444">1,009 MB</div><div class="label">Before</div></div>
+        <div class="stat"><div class="value" style="color:#22c55e">25 MB</div><div class="label">After</div></div>
+        <div class="stat"><div class="value">97.5%</div><div class="label">Reduction</div></div>
+        <div class="stat"><div class="value">0</div><div class="label">fs calls at runtime</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §10 RESPONSIVE ═══════════════════ -->
+  <section class="section" id="responsive">
+    <div class="container">
+      <div class="section-label">10 — UX</div>
+      <h2>Responsive Design &amp; UX</h2>
+      <p class="lead">
+        The UI is built mobile-first with Tailwind CSS breakpoints. Key UX patterns include a responsive header with hamburger menu, dynamic back navigation, and RTL-aware text rendering.
+      </p>
+
+      <h3>Responsive Header with Stacking Context Fix</h3>
+      <p>
+        The mobile menu overlay was initially rendered <em>inside</em> the <span class="inline-code">&lt;header&gt;</span> element, which uses <span class="inline-code">backdrop-filter: blur()</span>. This creates a new stacking context in CSS, trapping the overlay behind the blur layer. The fix was to render the overlay as a sibling using a React Fragment:
+      </p>
+
+      <pre class="has-filename"><span class="filename">src/components/Header.tsx — Stacking context escape</span>
+<span class="kw">return</span> (
+  &lt;&gt;
+    &lt;<span class="tag">header</span> <span class="attr">className</span>=<span class="str">"sticky top-0 z-50 bg-black/80 backdrop-blur-xl"</span>&gt;
+      <span class="cm">{/* ... nav content ... */}</span>
+    &lt;/<span class="tag">header</span>&gt;
+
+    <span class="cm">{/* Overlay OUTSIDE header — escapes backdrop-blur stacking context */}</span>
+    {open && (
+      &lt;<span class="tag">div</span>
+        <span class="attr">className</span>=<span class="str">"fixed inset-0 top-14 z-[9999]"</span>
+        <span class="attr">style</span>={{ backgroundColor: <span class="str">'#000000'</span> }}
+      &gt;
+        <span class="cm">{/* Mobile nav links */}</span>
+      &lt;/<span class="tag">div</span>&gt;
+    )}
+  &lt;/&gt;
+);</pre>
+
+      <h3>Dynamic Back Navigation</h3>
+      <p>
+        The header dynamically computes the "back" link based on the current URL pathname, enabling contextual breadcrumb-style navigation without a global state manager:
+      </p>
+
+      <pre><span class="kw">const</span> pathname = <span class="fn">usePathname</span>();
+<span class="kw">const</span> parts = pathname.<span class="fn">split</span>(<span class="str">"/"</span>).<span class="fn">filter</span>(Boolean);
+<span class="cm">// /fonts/category/font → back to /fonts/category</span>
+<span class="cm">// /fonts/category      → back to /</span>
+<span class="kw">const</span> backHref = parts.length >= <span class="num">3</span>
+  ? <span class="str">`/${parts[0]}/${parts[1]}`</span>
+  : <span class="str">"/"</span>;</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §11 COLLECTIONS ═══════════════════ -->
+  <section class="section" id="collections">
+    <div class="container">
+      <div class="section-label">11 — Collections</div>
+      <h2>Font Collections Catalogue</h2>
+      <p>All 20 collections with font counts and format details:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Collection</th><th style="text-align:right">Fonts</th><th>Slug</th></tr></thead>
+          <tbody>
+            <tr><td>UniSalar Kurdish Fonts</td><td style="text-align:right">255</td><td class="mono">unisalar-kurdish-fonts</td></tr>
+            <tr><td>UniQaidar Kurdish Fonts</td><td style="text-align:right">150</td><td class="mono">uniqaidar-kurdish-fonts</td></tr>
+            <tr><td>Sarchia Fonts</td><td style="text-align:right">100</td><td class="mono">sarchia-fonts</td></tr>
+            <tr><td>KurdFonts Unicode Set 2</td><td style="text-align:right">95</td><td class="mono">kurdfonts-unicode-set-2</td></tr>
+            <tr><td>KurdFonts Unicode Set 3</td><td style="text-align:right">55</td><td class="mono">kurdfonts-unicode-set-3</td></tr>
+            <tr><td>Rabar Kurdish Unicode Fonts</td><td style="text-align:right">44</td><td class="mono">rabar-kurdish-unicode-fonts</td></tr>
+            <tr><td>Nizar Kurdish Unicode Fonts</td><td style="text-align:right">39</td><td class="mono">nizar-kurdish-unicode-fonts</td></tr>
+            <tr><td>UniKurd Kurdish Fonts</td><td style="text-align:right">38</td><td class="mono">unikurd-kurdish-fonts</td></tr>
+            <tr><td>KurdFonts Unicode Set 5</td><td style="text-align:right">30</td><td class="mono">kurdfonts-unicode-set-5</td></tr>
+            <tr><td>UniMahan Kurdish Unicode Fonts</td><td style="text-align:right">30</td><td class="mono">unimahan-kurdish-unicode-fonts</td></tr>
+            <tr><td>Sirwan Kurdish Unicode Fonts</td><td style="text-align:right">29</td><td class="mono">sirwan-kurdish-unicode-fonts</td></tr>
+            <tr><td>KurdFonts Unicode Set 4</td><td style="text-align:right">26</td><td class="mono">kurdfonts-unicode-set-4</td></tr>
+            <tr><td>ABD Kurdish Unicode Fonts</td><td style="text-align:right">23</td><td class="mono">abd-kurdish-unicode-fonts</td></tr>
+            <tr><td>Shasenem Fonts</td><td style="text-align:right">22</td><td class="mono">shasenem-fonts</td></tr>
+            <tr><td>KurdFonts Unicode Set 1</td><td style="text-align:right">20</td><td class="mono">kurdfonts-unicode-set-1</td></tr>
+            <tr><td>KurdFonts Unicode Set 6</td><td style="text-align:right">8</td><td class="mono">kurdfonts-unicode-set-6</td></tr>
+            <tr><td>Kurdistan 24 Fonts</td><td style="text-align:right">2</td><td class="mono">kurdistan-24-fonts</td></tr>
+            <tr><td>NRT TV Fonts</td><td style="text-align:right">2</td><td class="mono">nrt-tv-fonts</td></tr>
+            <tr><td>Rudaw Fonts</td><td style="text-align:right">2</td><td class="mono">rudaw-fonts</td></tr>
+            <tr><td>Speda TV Fonts</td><td style="text-align:right">2</td><td class="mono">speda-tv-fonts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §12 DEPLOYMENT ═══════════════════ -->
+  <section class="section" id="deployment">
+    <div class="container">
+      <div class="section-label">12 — Deployment</div>
+      <h2>Deployment &amp; Infrastructure</h2>
+
+      <h3>Build Pipeline</h3>
+      <p>The build runs three sequential stages, orchestrated via npm scripts:</p>
+
+      <pre class="has-filename"><span class="filename">package.json — Build scripts</span>
+{
+  <span class="prop">"scripts"</span>: {
+    <span class="prop">"prebuild"</span>: <span class="str">"node scripts/generate-fonts-data.js && node scripts/copy-fonts.js"</span>,
+    <span class="prop">"build"</span>:    <span class="str">"node scripts/generate-fonts-data.js && node scripts/copy-fonts.js && next build"</span>,
+    <span class="prop">"dev"</span>:      <span class="str">"node scripts/generate-fonts-data.js && node scripts/copy-fonts.js && next dev"</span>
+  }
+}</pre>
+
+      <div class="flow">
+        <div class="node">1. Generate JSON</div>
+        <div class="arrow">→</div>
+        <div class="node">2. Copy Fonts</div>
+        <div class="arrow">→</div>
+        <div class="node">3. next build</div>
+        <div class="arrow">→</div>
+        <div class="node">4. Deploy</div>
+      </div>
+
+      <h3>Vercel Configuration</h3>
+      <pre class="has-filename"><span class="filename">vercel.json</span>
+{
+  <span class="prop">"buildCommand"</span>: <span class="str">"npm run build"</span>,
+  <span class="prop">"outputDirectory"</span>: <span class="str">".next"</span>,
+  <span class="prop">"functions"</span>: {
+    <span class="str">"src/app/api/**/*.ts"</span>: { <span class="prop">"maxDuration"</span>: <span class="num">10</span> }
+  }
+}</pre>
+
+      <h3>Cache Strategy</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Asset Type</th><th>Cache-Control</th><th>Served By</th></tr></thead>
+          <tbody>
+            <tr><td>Font files (.ttf, .otf, .woff2)</td><td class="mono">public, max-age=31536000, immutable</td><td>Vercel Edge CDN</td></tr>
+            <tr><td>CSS API responses</td><td class="mono">public, max-age=31536000, immutable</td><td>Serverless Function</td></tr>
+            <tr><td>Registry JSON</td><td class="mono">force-dynamic</td><td>Serverless Function</td></tr>
+            <tr><td>HTML pages</td><td class="mono">Vercel default (ISR-capable)</td><td>Edge + Origin</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>.gitignore — Generated Files</h3>
+      <p>Build artifacts are excluded from version control:</p>
+      <pre><span class="cm"># Generated at build time — never committed</span>
+/public/fonts
+/src/lib/fonts-data.json</pre>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ §13 CONCLUSION ═══════════════════ -->
+  <section class="section" id="conclusion">
+    <div class="container">
+      <div class="section-label">13 — Conclusion</div>
+      <h2>Conclusion &amp; Future Work</h2>
+      <p class="lead">
+        krdfont demonstrates that a niche cultural infrastructure project can be built with modern web tooling at production quality. The key engineering decisions — build-time metadata generation, static asset serving, and zero-dependency CLI design — enabled a system that scales while remaining simple to maintain.
+      </p>
+
+      <h3>Key Technical Achievements</h3>
+      <ul style="color:var(--text-secondary);font-size:15px;padding-left:20px;margin-bottom:24px">
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">97.5% build reduction</strong> — From 1 GB to 25 MB through architectural refactoring</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">Zero-dependency CLI</strong> — 3.8 kB package using only Node.js built-ins</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">Framework detection</strong> — CLI auto-detects Next.js, Vite, CRA project structures</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">972 fonts indexed</strong> — With inferred weights, styles, and slugs from filenames</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">CDN-first architecture</strong> — Fonts served with immutable cache headers via edge network</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">RTL-first design</strong> — Full bidirectional text support with <span class="inline-code">dir="auto"</span></li>
+      </ul>
+
+      <h3>Future Roadmap</h3>
+      <ul style="color:var(--text-secondary);font-size:15px;padding-left:20px;margin-bottom:24px">
+        <li style="margin-bottom:8px">WOFF2 compression pipeline — convert all TTF/OTF to WOFF2 for smaller payloads</li>
+        <li style="margin-bottom:8px">Font subsetting — generate subsets for specific Unicode ranges</li>
+        <li style="margin-bottom:8px">Variable font support — detect and showcase variable font axes</li>
+        <li style="margin-bottom:8px">Search by character — find fonts that support specific Kurdish characters</li>
+        <li style="margin-bottom:8px">Community contributions — open font submission workflow</li>
+      </ul>
+
+      <div class="callout">
+        <div class="icon">☀️</div>
+        <div class="text">
+          <strong>krdfont</strong> is open source and available at
+          <a href="https://github.com/yad-anakin/krdfonts">github.com/yad-anakin/krdfonts</a>.
+          View the live site at <a href="https://krdfonts.yadqasim.dev">krdfonts.yadqasim.dev</a>.
+          Install via <span class="inline-code">npx krdfonts list</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="links">
+        <a href="https://krdfonts.yadqasim.dev">Live Site</a>
+        <a href="https://yadqasim.dev/projects/krdfonts">Project Page</a>
+        <a href="https://www.npmjs.com/package/krdfonts">npm Package</a>
+        <a href="https://github.com/yad-anakin/krdfonts">GitHub</a>
+        <a href="https://yadqasim.dev">Portfolio</a>
+      </div>
+      <p class="copy">
+        Case study written &amp; published by
+        <a href="https://yadqasim.dev" style="color:var(--text-primary);font-weight:600;">Yad Qasim</a>
+        &nbsp;·&nbsp; © 2026
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
