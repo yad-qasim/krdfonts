@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>krdfont — Technical Case Study | Yad Qasim</title>
-  <meta name="description" content="A deep technical case study of krdfont — the open-source Kurdish Font Library serving 972 fonts across 20 collections via a modern web platform and zero-dependency CLI tool." />
+  <meta name="description" content="A deep technical case study of krdfont — the Kurdish Font Library serving 972 fonts across 20 collections via a modern web platform and zero-dependency CLI tool." />
   <meta name="author" content="Yad Qasim" />
   <meta property="og:title" content="krdfont — Technical Case Study" />
   <meta property="og:description" content="Deep technical analysis of building a Kurdish font ecosystem: 972 fonts, 20 collections, a Next.js 16 web platform, and a zero-dependency npm CLI." />
@@ -326,7 +326,6 @@
       <nav>
         <a href="https://krdfonts.yadqasim.dev">Live Site</a>
         <a href="https://www.npmjs.com/package/krdfonts">npm</a>
-        <a href="https://github.com/yad-anakin/krdfonts">GitHub</a>
         <a href="https://yadqasim.dev">Portfolio</a>
       </nav>
     </div>
@@ -338,7 +337,7 @@
       <div class="hero-badge"><span class="dot"></span> Technical Case Study</div>
       <h1>krdfont</h1>
       <p class="subtitle">
-        An open-source Kurdish font ecosystem — a curated library of 972 Unicode fonts across 20 collections,
+        A Kurdish font ecosystem — a curated library of 972 Unicode fonts across 20 collections,
         served through a high-performance Next.js web platform and a zero-dependency npm CLI tool.
       </p>
       <div class="hero-meta">
@@ -541,7 +540,7 @@
             <tr><td>tailwindcss</td><td class="mono">^4</td><td>Utility-first CSS framework</td></tr>
             <tr><td>framer-motion</td><td class="mono">^12.38.0</td><td>Declarative animations &amp; page transitions</td></tr>
             <tr><td>lucide-react</td><td class="mono">^1.0.1</td><td>Icon library — 1000+ SVG icons as React components</td></tr>
-            <tr><td>react-icons</td><td class="mono">^5.6.0</td><td>Brand icons (npm, GitHub logos)</td></tr>
+            <tr><td>react-icons</td><td class="mono">^5.6.0</td><td>Brand icons (npm, terminal logos)</td></tr>
             <tr><td>class-variance-authority</td><td class="mono">^0.7.1</td><td>Component variant management</td></tr>
             <tr><td>clsx / tailwind-merge</td><td class="mono">^2.1 / ^3.5</td><td>Conditional class merging utilities</td></tr>
             <tr><td>@base-ui/react</td><td class="mono">^1.3.0</td><td>Headless UI primitives</td></tr>
@@ -897,7 +896,7 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
 
       <h3>Root Cause Analysis</h3>
       <p>
-        Next.js uses <a href="https://github.com/vercel/nft">@vercel/nft</a> (Node File Trace) to statically analyze which files each serverless function needs. When it encountered <span class="inline-code">fs.readFileSync</span> with a path derived from <span class="inline-code">path.join(FONTS_DIR, ...)</span>, it conservatively included the <em>entire</em> fonts directory in every function's bundle.
+        Next.js uses @vercel/nft (Node File Trace) to statically analyze which files each serverless function needs. When it encountered <span class="inline-code">fs.readFileSync</span> with a path derived from <span class="inline-code">path.join(FONTS_DIR, ...)</span>, it conservatively included the <em>entire</em> fonts directory in every function's bundle.
       </p>
 
       <h3>The Solution: Three-Phase Refactor</h3>
@@ -1113,10 +1112,9 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
       <div class="callout">
         <div class="icon">☀️</div>
         <div class="text">
-          <strong>krdfont</strong> is open source and available at
-          <a href="https://github.com/yad-anakin/krdfonts">github.com/yad-anakin/krdfonts</a>.
-          View the live site at <a href="https://krdfonts.yadqasim.dev">krdfonts.yadqasim.dev</a>.
+          <strong>krdfont</strong> is live at <a href="https://krdfonts.yadqasim.dev">krdfonts.yadqasim.dev</a>.
           Install via <span class="inline-code">npx krdfonts list</span>.
+          View the project on <a href="https://yadqasim.dev/projects/krdfonts">yadqasim.dev</a>.
         </div>
       </div>
     </div>
@@ -1129,7 +1127,6 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
         <a href="https://krdfonts.yadqasim.dev">Live Site</a>
         <a href="https://yadqasim.dev/projects/krdfonts">Project Page</a>
         <a href="https://www.npmjs.com/package/krdfonts">npm Package</a>
-        <a href="https://github.com/yad-anakin/krdfonts">GitHub</a>
         <a href="https://yadqasim.dev">Portfolio</a>
       </div>
       <p class="copy">
