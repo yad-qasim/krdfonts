@@ -1,6 +1,6 @@
 {
   "name": "krdfonts",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Kurdish Font Library CLI — Install, remove, and manage Kurdish Unicode fonts locally.",
   "bin": {
     "krdfonts": "./bin/krdfonts.js"
