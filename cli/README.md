@@ -10,6 +10,10 @@ npx @yadqasim/krdfonts install <category>/<font>
 
 No global install needed. Just use `npx`.
 
+## Requirements
+
+- Node.js 16 or newer
+
 ## Commands
 
 ### Install a specific font
@@ -76,9 +80,13 @@ body {
 
 If your CSS toolchain supports public/absolute `@import` URLs, you can alternatively use `@import url('/fonts/rudaw-fonts/style.css');`. If your project uses the fallback `fonts/` directory instead, adjust the path for your project's structure.
 
+## Security and integrity
+
+The CLI validates the registry schema, requires HTTPS except for local development on `localhost`/`127.0.0.1`, rejects cross-origin redirects, verifies font file signatures, sizes, and SHA-256 hashes, limits response sizes, and writes completed downloads through temporary files. A collection install is staged first so a failed download does not commit a partial collection.
+
 ## Environment Variables
 
-- `KRDFONTS_REGISTRY` — Override the font registry URL (default: `https://krdfonts.yadqasim.dev/api/fonts.json`)
+- `KRDFONTS_REGISTRY` — Override the font registry URL (default: `https://krdfonts.yadqasim.dev/api/fonts.json`). The URL must end in `/api/fonts.json`; HTTPS is required except for local development.
 
 ## License
 

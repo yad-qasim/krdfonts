@@ -5,6 +5,11 @@
   "bin": {
     "krdfonts": "bin/krdfonts.js"
   },
+  "scripts": {
+    "test": "node test/run-tests.js",
+    "prepack": "npm test"
+  },
+  "type": "commonjs",
   "keywords": [
     "kurdish",
     "fonts",
@@ -29,7 +34,7 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=16"
+    "node": ">=16.0.0"
   },
   "files": [
     "bin/",

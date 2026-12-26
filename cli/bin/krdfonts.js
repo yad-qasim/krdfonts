@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const { install, remove, init, list } = require("../lib/commands");
+const { version } = require("../package.json");
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -11,7 +12,7 @@ const HELP = `
   Usage:
     npx @yadqasim/krdfonts install <category>              Install all fonts in a collection
     npx @yadqasim/krdfonts install <category>/<font>       Install a specific font
-    npx @yadqasim/krdfonts remove <category>               Remove installed fonts
+    npx @yadqasim/krdfonts remove <category>               Remove an installed collection
     npx @yadqasim/krdfonts init                            Initialize fonts directory
     npx @yadqasim/krdfonts list                            List all available fonts
 
@@ -23,6 +24,11 @@ const HELP = `
 `;
 
 async function main() {
+  if (command === "--version" || command === "-v") {
+    console.log(version);
+    process.exit(0);
+  }
+
   if (!command || command === "--help" || command === "-h") {
     console.log(HELP);
     process.exit(0);
