@@ -1,5 +1,6 @@
 declare module "./fonts-data.json" {
   export interface FontData {
+    schemaVersion: 2;
     categories: Array<{
       slug: string;
       name: string;
@@ -10,16 +11,17 @@ declare module "./fonts-data.json" {
         name: string;
         filename: string;
         format: "truetype" | "opentype" | "woff2";
-        extension: string;
+        extension: ".ttf" | ".otf" | ".woff2";
         weight: string;
-        style: string;
+        style: "normal" | "italic" | "oblique";
+        size: number;
+        sha256: string;
       }>;
       fontCount: number;
     }>;
     totalFonts: number;
-    generatedAt: string;
   }
-  
+
   const data: FontData;
   export default data;
 }

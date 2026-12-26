@@ -1,4 +1,5 @@
-import { scanCategories, findCategory, generateFontFaceCss } from "@/lib/fonts";
+import type { Metadata } from "next";
+import { scanCategories, findCategory } from "@/lib/fonts";
 import { notFound } from "next/navigation";
 import CategoryPageClient from "@/components/CategoryPageClient";
 
@@ -7,6 +8,27 @@ export const dynamic = "force-dynamic";
 export async function generateStaticParams() {
   const categories = scanCategories();
   return categories.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = findCategory(slug);
+  if (!category) {
+    return { title: "Collection not found — krdfont" };
+  }
+
+  return {
+    title: `${category.name} — krdfont`,
+    description: `Browse and download ${category.fontCount} Kurdish Unicode fonts from ${category.name}.`,
+    openGraph: {
+      title: `${category.name} — krdfont`,
+      description: `Browse and download ${category.fontCount} Kurdish Unicode fonts from ${category.name}.`,
+    },
+  };
 }
 
 export default async function CategoryPage({
@@ -21,18 +43,14 @@ export default async function CategoryPage({
     notFound();
   }
 
-  const fontCss = generateFontFaceCss(slug);
-
   const serialized = {
     slug: category.slug,
     name: category.name,
-    dirName: category.dirName,
     languages: category.languages,
     fonts: category.fonts.map((f) => ({
       slug: f.slug,
       name: f.name,
       filename: f.filename,
-      format: f.format,
       extension: f.extension,
       weight: f.weight,
       style: f.style,
@@ -42,7 +60,7 @@ export default async function CategoryPage({
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: fontCss }} />
+      <link rel="stylesheet" href={`/font-css/${slug}.css`} precedence="font-css" />
       <CategoryPageClient category={serialized} />
     </>
   );

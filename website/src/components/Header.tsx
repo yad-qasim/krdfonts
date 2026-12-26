@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowLeft, Terminal } from "lucide-react";
-import { SiNpm } from "react-icons/si";
 
 function SunLogo({ className = "size-5" }: { className?: string }) {
   return (
@@ -21,11 +20,28 @@ function SunLogo({ className = "size-5" }: { className?: string }) {
   );
 }
 
+function NpmLogo({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="currentColor"
+        d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"
+      />
+    </svg>
+  );
+}
+
 const NAV_LINKS = [
   {
     href: "https://www.npmjs.com/package/@yadqasim/krdfonts",
     label: "npm",
-    icon: <SiNpm className="size-4" style={{ color: "#CB3837" }} />,
+    icon: <NpmLogo className="size-4 text-[#CB3837]" />,
     external: true,
   },
   {
@@ -41,13 +57,16 @@ function HeaderContent({ pathname }: { pathname: string }) {
 
   // Prevent scroll when menu open
   useEffect(() => {
-    if (open) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return undefined;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = "";
+      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
 
@@ -75,6 +94,7 @@ function HeaderContent({ pathname }: { pathname: string }) {
             {isSubPage && (
               <Link
                 href={backHref}
+                aria-label="Go back"
                 className="flex items-center justify-center size-8 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-500 hover:text-white transition-all mr-1"
               >
                 <ArrowLeft className="size-4" />
@@ -106,9 +126,12 @@ function HeaderContent({ pathname }: { pathname: string }) {
 
           {/* Hamburger (mobile) */}
           <button
+            type="button"
             onClick={() => setOpen(!open)}
             className="md:hidden flex items-center justify-center size-9 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-neutral-400 hover:text-white transition-all"
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -117,7 +140,7 @@ function HeaderContent({ pathname }: { pathname: string }) {
 
       {/* Mobile menu overlay — rendered OUTSIDE header to escape stacking context */}
       {open && (
-        <div className="md:hidden fixed inset-0 top-14 z-[9999]" style={{ backgroundColor: '#000000' }}>
+        <div id="mobile-navigation" className="md:hidden fixed inset-0 top-14 z-[9999] bg-black">
           <nav className="flex flex-col p-6 gap-2">
             {NAV_LINKS.map((link) => (
               <a

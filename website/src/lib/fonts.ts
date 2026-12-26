@@ -7,9 +7,11 @@ export interface IndividualFont {
   name: string;
   filename: string;
   format: "truetype" | "opentype" | "woff2";
-  extension: string;
+  extension: ".ttf" | ".otf" | ".woff2";
   weight: string;
-  style: string;
+  style: "normal" | "italic" | "oblique";
+  size: number;
+  sha256: string;
 }
 
 export interface FontCategory {
@@ -25,17 +27,12 @@ export interface FontCategory {
 
 const categories: FontCategory[] = fontsData.categories as FontCategory[];
 
-export function getFontsDir(): string {
-  // This is now just for reference - fonts are served from public/fonts
-  return "public/fonts";
-}
-
 export function scanCategories(): FontCategory[] {
   return categories;
 }
 
 export function findCategory(slug: string): FontCategory | undefined {
-  return categories.find((c) => c.slug === slug);
+  return categories.find((category) => category.slug === slug);
 }
 
 export function findFont(
@@ -44,28 +41,24 @@ export function findFont(
 ): { category: FontCategory; font: IndividualFont } | undefined {
   const category = findCategory(categorySlug);
   if (!category) return undefined;
-  const font = category.fonts.find((f) => f.slug === fontSlug);
+  const font = category.fonts.find((candidate) => candidate.slug === fontSlug);
   if (!font) return undefined;
   return { category, font };
 }
 
-export function getFontFilePath(
-  categorySlug: string,
-  filename: string
-): string | null {
-  // Return the static path since fonts are copied to public/fonts
-  const category = findCategory(categorySlug);
-  if (!category) return null;
-  return `/fonts/${category.dirName}/${filename}`;
-}
-
-export function getOriginalDirName(slug: string): string | null {
-  const category = findCategory(slug);
-  return category ? category.dirName : null;
-}
-
 export function getTotalFontCount(): number {
   return fontsData.totalFonts;
+}
+
+export function getFontStaticPath(category: FontCategory, filename: string): string {
+  return `/fonts/${encodeURIComponent(category.dirName)}/${encodeURIComponent(filename)}`;
+}
+
+function escapeCssString(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/[\r\n\f]/g, " ");
 }
 
 export function generateFontFaceCss(categorySlug: string, fontSlug?: string): string {
@@ -76,23 +69,12 @@ export function generateFontFaceCss(categorySlug: string, fontSlug?: string): st
   let css = "";
   for (const font of fonts) {
     css += `@font-face {
-  font-family: '${font.slug}';
-  src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');
+  font-family: '${escapeCssString(font.slug)}';
+  src: url('${getFontStaticPath(category, font.filename)}') format('${font.format}');
   font-weight: ${font.weight};
   font-style: ${font.style};
   font-display: swap;
-}\n`;
+}\n\n`;
   }
   return css;
-}
-
-export function getFontStack(fontSlug: string): string {
-  return `'${fontSlug}', 'Inter', 'Segoe UI', 'Noto Sans Arabic', 'Arial Unicode MS', system-ui, sans-serif`;
-}
-
-export function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }

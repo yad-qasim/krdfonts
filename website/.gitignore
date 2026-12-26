@@ -39,6 +39,9 @@ yarn-error.log*
 # fonts (copied to public/fonts at build time)
 /public/fonts
 
+# generated collection CSS
+/public/font-css
+
 # fonts data (generated at build time)
 /src/lib/fonts-data.json
 

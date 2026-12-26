@@ -6,34 +6,34 @@ export default function FontLoadingIndicator({ fontSlug }: { fontSlug: string })
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if font is loaded
-    const checkFont = () => {
-      const fonts = document.fonts;
-      if (fonts.check(`12px "${fontSlug}"`)) {
-        setIsLoading(false);
-      } else {
-        // Listen for font load
-        fonts.addEventListener('load', () => {
-          if (fonts.check(`12px "${fontSlug}"`)) {
-            setIsLoading(false);
-          }
-        });
-      }
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) setIsLoading(false);
     };
+    const timeout = setTimeout(finish, 3000);
 
-    if (document.fonts) {
-      checkFont();
+    if (document.fonts?.load) {
+      document.fonts
+        .load(`12px "${fontSlug}"`)
+        .then((faces) => {
+          if (faces.length > 0) finish();
+        })
+        .catch(finish);
     } else {
-      // Fallback for older browsers
-      setTimeout(() => setIsLoading(false), 1000);
+      finish();
     }
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [fontSlug]);
 
   if (!isLoading) return null;
 
   return (
-    <div className="absolute top-4 right-4 flex items-center gap-2 text-xs text-neutral-600 bg-black/50 px-2 py-1 rounded-full">
-      <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+    <div className="absolute top-4 right-4 flex items-center gap-2 text-xs text-neutral-600 bg-black/50 px-2 py-1 rounded-full" role="status">
+      <div className="w-2 h-2 bg-white rounded-full animate-pulse" aria-hidden="true" />
       Loading font...
     </div>
   );

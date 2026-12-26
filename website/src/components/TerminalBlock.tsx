@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Copy, Check, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 function colorizeTerminal(cmd: string) {
   const parts: React.ReactNode[] = [];
   const tokens = cmd.split(" ");
-  
+
   tokens.forEach((token, i) => {
     if (i > 0) parts.push(" ");
-    
+
     if (token === "$") {
       parts.push(<span key={i} className="text-emerald-400">$</span>);
     } else if (token === "npx" || token === "npm") {
@@ -27,7 +27,7 @@ function colorizeTerminal(cmd: string) {
       parts.push(<span key={i} className="text-orange-300">{token}</span>);
     }
   });
-  
+
   return parts;
 }
 
@@ -36,40 +36,40 @@ function colorizeCss(code: string) {
   return lines.map((line, li) => {
     const trimmed = line.trim();
     const indent = line.match(/^\s*/)?.[0] || "";
-    
+
     if (trimmed.startsWith("@font-face") || trimmed.startsWith(".")) {
       const parts = trimmed.split(/(\{|\})/);
       return (
         <span key={li}>
           {indent}
-          {parts.map((p, pi) => {
-            if (p === "{" || p === "}") return <span key={pi} className="text-neutral-500">{p}</span>;
-            if (p.startsWith("@")) return <span key={pi} className="text-purple-400">{p}</span>;
-            if (p.startsWith(".")) return <span key={pi} className="text-emerald-400">{p}</span>;
-            return <span key={pi} className="text-neutral-300">{p}</span>;
+          {parts.map((part, pi) => {
+            if (part === "{" || part === "}") return <span key={pi} className="text-neutral-500">{part}</span>;
+            if (part.startsWith("@")) return <span key={pi} className="text-purple-400">{part}</span>;
+            if (part.startsWith(".")) return <span key={pi} className="text-emerald-400">{part}</span>;
+            return <span key={pi} className="text-neutral-300">{part}</span>;
           })}
           {li < lines.length - 1 ? "\n" : ""}
         </span>
       );
     }
-    
+
     if (trimmed.includes(":") && !trimmed.startsWith("//")) {
-      const colonIdx = trimmed.indexOf(":");
-      const prop = trimmed.substring(0, colonIdx);
-      const val = trimmed.substring(colonIdx + 1).replace(";", "");
-      const semi = trimmed.endsWith(";") ? ";" : "";
+      const colonIndex = trimmed.indexOf(":");
+      const property = trimmed.substring(0, colonIndex);
+      const value = trimmed.substring(colonIndex + 1).replace(";", "");
+      const semicolon = trimmed.endsWith(";") ? ";" : "";
       return (
         <span key={li}>
           {indent}
-          <span className="text-sky-400">{prop}</span>
+          <span className="text-sky-400">{property}</span>
           <span className="text-neutral-500">:</span>
-          <span className="text-orange-300">{val}</span>
-          <span className="text-neutral-500">{semi}</span>
+          <span className="text-orange-300">{value}</span>
+          <span className="text-neutral-500">{semicolon}</span>
           {li < lines.length - 1 ? "\n" : ""}
         </span>
       );
     }
-    
+
     if (trimmed === "}" || trimmed === "{") {
       return (
         <span key={li}>
@@ -78,7 +78,7 @@ function colorizeCss(code: string) {
         </span>
       );
     }
-    
+
     return (
       <span key={li}>
         {line}
@@ -88,6 +88,52 @@ function colorizeCss(code: string) {
   });
 }
 
+async function writeClipboardText(text: string) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.setAttribute("aria-hidden", "true");
+  textarea.tabIndex = -1;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  const copied = document.execCommand("copy");
+  textarea.remove();
+  if (!copied) {
+    throw new Error("Clipboard copy failed");
+  }
+}
+
+export function useCopyFeedback() {
+  const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const copy = async (text: string) => {
+    try {
+      await writeClipboardText(text);
+      setCopied(true);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return { copied, copy };
+}
+
 export function TerminalCommand({
   command,
   className = "",
@@ -95,37 +141,30 @@ export function TerminalCommand({
   command: string;
   className?: string;
 }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(command);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  const { copied, copy } = useCopyFeedback();
 
   return (
-    <div
-      className={`group flex items-center gap-3 bg-[#0c0c0c] rounded-lg px-4 py-3 font-mono text-sm cursor-pointer hover:bg-[#111] transition-colors ${className}`}
-      onClick={handleCopy}
+    <button
+      type="button"
+      aria-label={`Copy command: ${command}`}
+      title="Copy command"
+      className={`group flex items-center gap-3 bg-[#0c0c0c] rounded-lg px-4 py-3 font-mono text-sm cursor-pointer hover:bg-[#111] transition-colors text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/20 ${className}`}
+      onClick={() => copy(command)}
     >
-      <div className="flex items-center gap-0.5 shrink-0">
-        <div className="size-2.5 rounded-full bg-red-500/60" />
-        <div className="size-2.5 rounded-full bg-yellow-500/60 ml-1" />
-        <div className="size-2.5 rounded-full bg-green-500/60 ml-1" />
-      </div>
-      <ChevronRight className="size-3 text-emerald-500 shrink-0" />
+      <span className="flex items-center gap-0.5 shrink-0" aria-hidden="true">
+        <span className="size-2.5 rounded-full bg-red-500/60" />
+        <span className="size-2.5 rounded-full bg-yellow-500/60 ml-1" />
+        <span className="size-2.5 rounded-full bg-green-500/60 ml-1" />
+      </span>
+      <ChevronRight className="size-3 text-emerald-500 shrink-0" aria-hidden="true" />
       <code className="flex-1 truncate">
         {colorizeTerminal(command)}
       </code>
-      <Button
-        variant="ghost"
-        size="icon-xs"
-        className="opacity-0 group-hover:opacity-100 text-neutral-600 hover:text-white rounded shrink-0 transition-opacity"
-        onClick={(e) => { e.stopPropagation(); handleCopy(); }}
-      >
+      <span className={`${copied ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"} text-neutral-600 shrink-0 transition-opacity`} aria-hidden="true">
         {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
-      </Button>
-    </div>
+      </span>
+      <span className="sr-only" aria-live="polite">{copied ? "Copied" : ""}</span>
+    </button>
   );
 }
 
@@ -140,28 +179,25 @@ export function CodeBlockColored({
   code: string;
   language?: "terminal" | "css";
 }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+  const { copied, copy } = useCopyFeedback();
 
   return (
     <div className="rounded-lg bg-[#0c0c0c] overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2.5 bg-white/[0.02]">
         <div className="flex items-center gap-2">
-          <Icon className="size-3.5 text-emerald-500" />
+          <Icon className="size-3.5 text-emerald-500" aria-hidden="true" />
           <span className="text-xs font-medium text-neutral-500">{label}</span>
         </div>
         <Button
+          type="button"
           variant="ghost"
           size="icon-xs"
-          onClick={handleCopy}
+          onClick={() => copy(code)}
+          aria-label={`Copy ${label}`}
           className="text-neutral-700 hover:text-white rounded"
         >
           {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
+          <span className="sr-only" aria-live="polite">{copied ? "Copied" : ""}</span>
         </Button>
       </div>
       <pre className="px-4 py-3 text-[13px] font-mono overflow-x-auto leading-relaxed">

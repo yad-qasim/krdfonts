@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findCategory } from "@/lib/fonts";
+import { findCategory, generateFontFaceCss, scanCategories } from "@/lib/fonts";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+
+export function generateStaticParams() {
+  return scanCategories().map((category) => ({ fontSlug: category.slug }));
+}
 
 export async function GET(
   _request: NextRequest,
@@ -14,21 +18,10 @@ export async function GET(
     return NextResponse.json({ error: "Category not found" }, { status: 404 });
   }
 
-  let css = "";
-  for (const font of category.fonts) {
-    css += `@font-face {
-  font-family: '${font.slug}';
-  src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');
-  font-weight: ${font.weight};
-  font-style: ${font.style};
-  font-display: swap;
-}\n\n`;
-  }
-
-  return new NextResponse(css, {
+  return new NextResponse(generateFontFaceCss(fontSlug), {
     headers: {
-      "Content-Type": "text/css",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Content-Type": "text/css; charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
     },
   });
 }
