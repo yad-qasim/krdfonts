@@ -325,7 +325,7 @@
       </a>
       <nav>
         <a href="https://krdfonts.yadqasim.dev">Live Site</a>
-        <a href="https://www.npmjs.com/package/krdfonts">npm</a>
+        <a href="https://www.npmjs.com/package/@yadqasim/krdfonts">npm</a>
         <a href="https://yadqasim.dev">Portfolio</a>
       </nav>
     </div>
@@ -401,8 +401,8 @@
         <div class="stat"><div class="value">972</div><div class="label">Total Fonts</div></div>
         <div class="stat"><div class="value">20</div><div class="label">Collections</div></div>
         <div class="stat"><div class="value">213 MB</div><div class="label">Font Data</div></div>
-        <div class="stat"><div class="value">3.8 kB</div><div class="label">CLI Package</div></div>
-        <div class="stat"><div class="value">v1.1.1</div><div class="label">npm Version</div></div>
+        <div class="stat"><div class="value">4.7 kB</div><div class="label">CLI Package</div></div>
+        <div class="stat"><div class="value">v1.1.2</div><div class="label">npm Version</div></div>
         <div class="stat"><div class="value">25 MB</div><div class="label">Build Output</div></div>
       </div>
     </div>
@@ -464,10 +464,10 @@
 
       <pre class="has-filename"><span class="filename">Project Root</span>
 <span class="cm">krdfonts/</span>
-├── <span class="str">cli/</span>                          <span class="cm"># npm package (krdfonts@1.1.1)</span>
+├── <span class="str">cli/</span>                          <span class="cm"># npm package (@yadqasim/krdfonts@1.1.2)</span>
 │   ├── bin/krdfonts.js              <span class="cm"># CLI entry point (#!/usr/bin/env node)</span>
 │   ├── lib/commands.js              <span class="cm"># install, remove, init, list commands</span>
-│   ├── package.json                 <span class="cm"># Zero dependencies, 3.8 kB published</span>
+│   ├── package.json                 <span class="cm"># Zero dependencies, 4.7 kB published</span>
 │   └── README.md
 ├── <span class="str">fonts/</span>                        <span class="cm"># 213 MB — 20 directories, 972 font files</span>
 │   ├── abd-kurdish-unicode-fonts/   <span class="cm"># 23 fonts (.ttf)</span>
@@ -516,7 +516,7 @@
         <div class="card">
           <div class="icon" style="background:rgba(245,158,11,0.1);">📦</div>
           <div class="title">npm CLI (0 deps)</div>
-          <div class="desc">Pure Node.js using only built-in modules: fs, path, https, http. 3.8 kB compressed, supports Node ≥ 16.</div>
+          <div class="desc">Pure Node.js using only built-in modules: fs, path, https, http. 4.7 kB compressed, supports Node ≥ 16.</div>
         </div>
         <div class="card">
           <div class="icon" style="background:rgba(16,185,129,0.1);">🚀</div>
@@ -705,7 +705,7 @@
 <span class="kw">export default async function</span> <span class="fn">FontDetailPage</span>({ params }) {
   <span class="kw">const</span> { slug, font: fontSlug } = <span class="kw">await</span> params;
   <span class="kw">const</span> result = <span class="fn">findFont</span>(slug, fontSlug);
-  <span class="kw">const</span> fontCss = <span class="fn">generateFontFaceCss</span>(slug);
+  <span class="kw">const</span> fontCss = <span class="fn">generateFontFaceCss</span>(slug, fontSlug);
 
   <span class="kw">return</span> (
     &lt;&gt;
@@ -808,15 +808,15 @@
       <div class="section-label">08 — CLI</div>
       <h2>CLI Tool — Zero-Dependency Architecture</h2>
       <p class="lead">
-        The <span class="inline-code">krdfonts</span> CLI is published on npm at 3.8 kB compressed — with <strong>zero external dependencies</strong>. It uses only Node.js built-in modules: <span class="inline-code">fs</span>, <span class="inline-code">path</span>, <span class="inline-code">https</span>, and <span class="inline-code">http</span>.
+        The <span class="inline-code">@yadqasim/krdfonts</span> CLI is published on npm at 4.7 kB compressed — with <strong>zero external dependencies</strong>. It uses only Node.js built-in modules: <span class="inline-code">fs</span>, <span class="inline-code">path</span>, <span class="inline-code">https</span>, and <span class="inline-code">http</span>.
       </p>
 
       <h3>Usage</h3>
-      <pre>$ <span class="fn">npx krdfonts</span> install rudaw-fonts              <span class="cm"># Install entire collection (2 fonts)</span>
-$ <span class="fn">npx krdfonts</span> install rudaw-fonts/rudawbold     <span class="cm"># Install specific font</span>
-$ <span class="fn">npx krdfonts</span> list                               <span class="cm"># List all 20 collections</span>
-$ <span class="fn">npx krdfonts</span> remove rudaw-fonts                 <span class="cm"># Remove installed fonts</span>
-$ <span class="fn">npx krdfonts</span> init                               <span class="cm"># Initialize fonts directory</span></pre>
+      <pre>$ <span class="fn">npx @yadqasim/krdfonts</span> install rudaw-fonts              <span class="cm"># Install entire collection (2 fonts)</span>
+$ <span class="fn">npx @yadqasim/krdfonts</span> install rudaw-fonts/rudawbold     <span class="cm"># Install specific font</span>
+$ <span class="fn">npx @yadqasim/krdfonts</span> list                               <span class="cm"># List all 20 collections</span>
+$ <span class="fn">npx @yadqasim/krdfonts</span> remove rudaw-fonts                 <span class="cm"># Remove installed fonts</span>
+$ <span class="fn">npx @yadqasim/krdfonts</span> init                               <span class="cm"># Initialize fonts directory</span></pre>
 
       <h3>Smart Project Detection</h3>
       <p>The CLI automatically detects the project type and places fonts in the correct directory:</p>
@@ -870,10 +870,11 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
 
       <pre class="has-filename"><span class="filename">Generated: public/fonts/rudaw-fonts/style.css</span>
 <span class="kw">@font-face</span> {
-  <span class="prop">font-family</span>: <span class="str">'Rudaw Bold'</span>;
-  <span class="prop">src</span>: <span class="fn">url</span>(<span class="str">'./RudawBold.ttf'</span>) <span class="fn">format</span>(<span class="str">'truetype'</span>);
+  <span class="prop">font-family</span>: <span class="str">'rudawbold'</span>;
+  <span class="prop">src</span>: <span class="fn">url</span>(<span class="str">'./rudawbold.ttf'</span>) <span class="fn">format</span>(<span class="str">'truetype'</span>);
   <span class="prop">font-weight</span>: <span class="num">700</span>;
   <span class="prop">font-style</span>: normal;
+  <span class="prop">font-display</span>: swap;
 }</pre>
     </div>
   </section>
@@ -1093,7 +1094,7 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
       <h3>Key Technical Achievements</h3>
       <ul style="color:var(--text-secondary);font-size:15px;padding-left:20px;margin-bottom:24px">
         <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">97.5% build reduction</strong> — From 1 GB to 25 MB through architectural refactoring</li>
-        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">Zero-dependency CLI</strong> — 3.8 kB package using only Node.js built-ins</li>
+        <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">Zero-dependency CLI</strong> — 4.7 kB package using only Node.js built-ins</li>
         <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">Framework detection</strong> — CLI auto-detects Next.js, Vite, CRA project structures</li>
         <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">972 fonts indexed</strong> — With inferred weights, styles, and slugs from filenames</li>
         <li style="margin-bottom:8px"><strong style="color:var(--text-primary)">CDN-first architecture</strong> — Fonts served with immutable cache headers via edge network</li>
@@ -1113,7 +1114,7 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
         <div class="icon">☀️</div>
         <div class="text">
           <strong>krdfont</strong> is live at <a href="https://krdfonts.yadqasim.dev">krdfonts.yadqasim.dev</a>.
-          Install via <span class="inline-code">npx krdfonts list</span>.
+          Install via <span class="inline-code">npx @yadqasim/krdfonts list</span>.
           View the project on <a href="https://yadqasim.dev/projects/krdfonts">yadqasim.dev</a>.
         </div>
       </div>
@@ -1126,7 +1127,7 @@ $ <span class="fn">npx krdfonts</span> init                               <span 
       <div class="links">
         <a href="https://krdfonts.yadqasim.dev">Live Site</a>
         <a href="https://yadqasim.dev/projects/krdfonts">Project Page</a>
-        <a href="https://www.npmjs.com/package/krdfonts">npm Package</a>
+        <a href="https://www.npmjs.com/package/@yadqasim/krdfonts">npm Package</a>
         <a href="https://yadqasim.dev">Portfolio</a>
       </div>
       <p class="copy">

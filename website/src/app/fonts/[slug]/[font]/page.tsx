@@ -27,7 +27,13 @@ export default async function FontDetailPage({
     notFound();
   }
 
-  const fontCss = generateFontFaceCss(slug);
+  const fontCss = generateFontFaceCss(slug, fontSlug);
+  const preloadType =
+    result.font.extension === ".ttf"
+      ? "font/ttf"
+      : result.font.extension === ".otf"
+        ? "font/otf"
+        : "font/woff2";
 
   return (
     <>
@@ -36,7 +42,7 @@ export default async function FontDetailPage({
         rel="preload"
         href={`/fonts/${result.category.dirName}/${result.font.filename}`}
         as="font"
-        type={`font/${result.font.format}`}
+        type={preloadType}
         crossOrigin="anonymous"
       />
       <FontDetailClient

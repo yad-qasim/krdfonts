@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFontFilePath } from "@/lib/fonts";
-import fs from "fs";
+import { findCategory } from "@/lib/fonts";
 
 export const dynamic = "force-dynamic";
-
-const MIME_MAP: Record<string, string> = {
-  ".ttf": "font/ttf",
-  ".otf": "font/otf",
-  ".woff2": "font/woff2",
-};
 
 export async function GET(
   _request: NextRequest,
@@ -16,21 +9,20 @@ export async function GET(
 ) {
   const { fontSlug, filename } = await params;
   const decodedFilename = decodeURIComponent(filename);
-  const filePath = getFontFilePath(fontSlug, decodedFilename);
+  const category = findCategory(fontSlug);
+  const targetFont = category?.fonts.find((font) => font.filename === decodedFilename);
 
-  if (!filePath || !fs.existsSync(filePath)) {
+  if (!category || !targetFont) {
     return NextResponse.json({ error: "Font file not found" }, { status: 404 });
   }
 
-  const ext = decodedFilename.substring(decodedFilename.lastIndexOf(".")).toLowerCase();
-  const contentType = MIME_MAP[ext] || "application/octet-stream";
-  const fileBuffer = fs.readFileSync(filePath);
+  const staticUrl = `/fonts/${category.dirName}/${targetFont.filename}`;
 
-  return new NextResponse(fileBuffer, {
+  return NextResponse.redirect(new URL(staticUrl, _request.url), {
+    status: 302,
     headers: {
-      "Content-Type": contentType,
-      "Content-Disposition": `attachment; filename="${decodedFilename}"`,
       "Cache-Control": "public, max-age=31536000",
+      "Access-Control-Allow-Origin": "*",
     },
   });
 }

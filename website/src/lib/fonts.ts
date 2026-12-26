@@ -68,12 +68,13 @@ export function getTotalFontCount(): number {
   return fontsData.totalFonts;
 }
 
-export function generateFontFaceCss(categorySlug: string): string {
+export function generateFontFaceCss(categorySlug: string, fontSlug?: string): string {
   const category = findCategory(categorySlug);
   if (!category) return "";
 
+  const fonts = fontSlug ? category.fonts.filter((font) => font.slug === fontSlug) : category.fonts;
   let css = "";
-  for (const font of category.fonts) {
+  for (const font of fonts) {
     css += `@font-face {
   font-family: '${font.slug}';
   src: url('/fonts/${category.dirName}/${font.filename}') format('${font.format}');

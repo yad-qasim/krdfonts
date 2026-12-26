@@ -1,11 +1,11 @@
-# krdfonts
+# @yadqasim/krdfonts
 
 Kurdish Font Library CLI — Install, remove, and manage Kurdish Unicode fonts locally.
 
 ## Install
 
 ```bash
-npx krdfonts install <category>/<font>
+npx @yadqasim/krdfonts install <category>/<font>
 ```
 
 No global install needed. Just use `npx`.
@@ -15,8 +15,8 @@ No global install needed. Just use `npx`.
 ### Install a specific font
 
 ```bash
-npx krdfonts install rudaw-fonts/rudawbold
-npx krdfonts install rudaw-fonts/rudawregular
+npx @yadqasim/krdfonts install rudaw-fonts/rudawbold
+npx @yadqasim/krdfonts install rudaw-fonts/rudawregular2
 ```
 
 Downloads the specific font file and generates `style.css` into your project's fonts directory.
@@ -24,7 +24,7 @@ Downloads the specific font file and generates `style.css` into your project's f
 ### Install an entire collection
 
 ```bash
-npx krdfonts install rudaw-fonts
+npx @yadqasim/krdfonts install rudaw-fonts
 ```
 
 Downloads all fonts in the collection.
@@ -32,7 +32,7 @@ Downloads all fonts in the collection.
 ### Remove fonts
 
 ```bash
-npx krdfonts remove rudaw-fonts
+npx @yadqasim/krdfonts remove rudaw-fonts
 ```
 
 Removes the font folder and all associated files.
@@ -40,34 +40,41 @@ Removes the font folder and all associated files.
 ### Initialize
 
 ```bash
-npx krdfonts init
+npx @yadqasim/krdfonts init
 ```
 
 Creates the fonts directory in your project. Auto-detects project type:
 - **Next.js** → `public/fonts/`
 - **Vite** → `public/fonts/`
 - **Create React App** → `public/fonts/`
+- **Projects with a `src/` directory** → `public/fonts/`
 - **Other** → `fonts/`
 
 ### List available fonts
 
 ```bash
-npx krdfonts list
+npx @yadqasim/krdfonts list
 ```
 
 Shows all available fonts and their install slugs.
 
 ## Usage in CSS
 
-After installing a font, import the generated `style.css`:
+After installing a font, load the generated `style.css`. When fonts are installed in `public/fonts/` (Next.js, Vite, and CRA), use the public URL path from your HTML or layout:
+
+```html
+<link rel="stylesheet" href="/fonts/rudaw-fonts/style.css" />
+```
+
+Then use the font family in CSS:
 
 ```css
-@import url('./fonts/rudaw-fonts/style.css');
-
 body {
-  font-family: 'Rudaw Bold', sans-serif;
+  font-family: 'rudawbold', sans-serif;
 }
 ```
+
+If your CSS toolchain supports public/absolute `@import` URLs, you can alternatively use `@import url('/fonts/rudaw-fonts/style.css');`. If your project uses the fallback `fonts/` directory instead, adjust the path for your project's structure.
 
 ## Environment Variables
 

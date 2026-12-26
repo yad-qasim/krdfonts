@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 export const alt = "krdfont — Kurdish Unicode Font Library";
 export const size = { width: 1200, height: 630 };
@@ -60,7 +60,7 @@ export default async function Image() {
             fontFamily: "monospace",
           }}
         >
-          npx krdfonts install &lt;category&gt;/&lt;font&gt;
+          npx @yadqasim/krdfonts install &lt;category&gt;/&lt;font&gt;
         </div>
       </div>
     ),

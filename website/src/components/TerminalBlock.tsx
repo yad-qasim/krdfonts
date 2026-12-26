@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, Terminal, ChevronRight } from "lucide-react";
+import { Copy, Check, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 function colorizeTerminal(cmd: string) {
@@ -15,7 +15,7 @@ function colorizeTerminal(cmd: string) {
       parts.push(<span key={i} className="text-emerald-400">$</span>);
     } else if (token === "npx" || token === "npm") {
       parts.push(<span key={i} className="text-cyan-400">{token}</span>);
-    } else if (token === "krdfonts") {
+    } else if (token === "@yadqasim/krdfonts") {
       parts.push(<span key={i} className="text-yellow-300">{token}</span>);
     } else if (token === "install" || token === "remove" || token === "init" || token === "list") {
       parts.push(<span key={i} className="text-emerald-400">{token}</span>);

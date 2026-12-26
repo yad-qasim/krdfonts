@@ -52,7 +52,7 @@ function FontCard({
   const displayText = previewText || "کوردی فۆنت";
 
   const handleCopyCli = async () => {
-    await navigator.clipboard.writeText(`npx krdfonts install ${categorySlug}/${font.slug}`);
+    await navigator.clipboard.writeText(`npx @yadqasim/krdfonts install ${categorySlug}/${font.slug}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -134,19 +134,12 @@ export default function CategoryPageClient({
   category: FontCategory;
 }) {
   const [search, setSearch] = useState("");
-  const [copied, setCopied] = useState(false);
 
-  const cliCommand = `npx krdfonts install ${category.slug}`;
+  const cliCommand = `npx @yadqasim/krdfonts install ${category.slug}`;
 
   const filtered = category.fonts.filter((f) =>
     f.name.toLowerCase().includes(search.toLowerCase())
   );
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(cliCommand);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

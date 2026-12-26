@@ -53,25 +53,19 @@ export default function FontDetailClient({
 }) {
   const [previewText, setPreviewText] = useState("کوردی فۆنت — بەخێربێیت بۆ ماڵپەڕی فۆنتەکان");
   const [fontSize, setFontSize] = useState(48);
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const downloadUrl = `/api/download/${categorySlug}?font=${encodeURIComponent(font.filename)}`;
 
-  const handleCopy = async (text: string, index: number) => {
-    await navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 2000);
-  };
-
-  const cliInstall = `npx krdfonts install ${categorySlug}/${font.slug}`;
+  const cliInstall = `npx @yadqasim/krdfonts install ${categorySlug}/${font.slug}`;
   const cssImport = `@font-face {
-  font-family: '${font.name}';
-  src: url('./fonts/${categorySlug}/${font.filename}') format('${font.format}');
+  font-family: '${font.slug}';
+  src: url('/fonts/${categorySlug}/${font.filename}') format('${font.format}');
   font-weight: ${font.weight};
   font-style: ${font.style};
+  font-display: swap;
 }`;
   const cssUsage = `.my-text {
-  font-family: '${font.name}', sans-serif;
+  font-family: '${font.slug}', sans-serif;
   font-weight: ${font.weight};
 }`;
 

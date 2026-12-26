@@ -23,27 +23,21 @@ function SunLogo({ className = "size-5" }: { className?: string }) {
 
 const NAV_LINKS = [
   {
-    href: "https://www.npmjs.com/package/krdfonts",
+    href: "https://www.npmjs.com/package/@yadqasim/krdfonts",
     label: "npm",
     icon: <SiNpm className="size-4" style={{ color: "#CB3837" }} />,
     external: true,
   },
   {
-    href: "https://www.npmjs.com/package/krdfonts",
+    href: "https://www.npmjs.com/package/@yadqasim/krdfonts",
     label: "CLI",
     icon: <Terminal className="size-4 text-emerald-400" />,
     external: true,
   },
 ];
 
-export default function Header() {
+function HeaderContent({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-
-  // Close menu on route change
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   // Prevent scroll when menu open
   useEffect(() => {
@@ -143,8 +137,8 @@ export default function Header() {
               <p className="text-[10px] uppercase tracking-widest text-neutral-700 px-4 mb-3">
                 Quick install
               </p>
-              <div className="px-4 py-3 rounded-xl bg-white/[0.03] font-mono text-sm text-neutral-500">
-                npx krdfonts install &lt;font&gt;
+              <div className="px-4 py-3 rounded-xl bg-white/[0.03] font-mono text-xs text-neutral-500 overflow-x-auto whitespace-nowrap">
+                npx @yadqasim/krdfonts install &lt;category&gt;/&lt;font&gt;
               </div>
             </div>
 
@@ -163,4 +157,10 @@ export default function Header() {
       )}
     </>
   );
+}
+
+// Close menu on route change
+export default function Header() {
+  const pathname = usePathname();
+  return <HeaderContent key={pathname} pathname={pathname} />;
 }

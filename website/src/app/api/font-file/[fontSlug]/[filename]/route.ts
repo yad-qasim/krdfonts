@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getOriginalDirName } from "@/lib/fonts";
+import { findCategory } from "@/lib/fonts";
 
 export const dynamic = "force-dynamic";
 
@@ -10,14 +10,15 @@ export async function GET(
   const { fontSlug, filename } = await params;
   const decodedFilename = decodeURIComponent(filename);
 
-  // Get the original directory name (slugified -> actual)
-  const dirName = getOriginalDirName(fontSlug);
-  if (!dirName) {
-    return NextResponse.json({ error: "Category not found" }, { status: 404 });
+  const category = findCategory(fontSlug);
+  const targetFont = category?.fonts.find((font) => font.filename === decodedFilename);
+
+  if (!category || !targetFont) {
+    return NextResponse.json({ error: "Font file not found" }, { status: 404 });
   }
 
   // Redirect to static font file
-  const staticUrl = `/fonts/${dirName}/${decodedFilename}`;
+  const staticUrl = `/fonts/${category.dirName}/${targetFont.filename}`;
   
   return NextResponse.redirect(new URL(staticUrl, _request.url), {
     status: 302,

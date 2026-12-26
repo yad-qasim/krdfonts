@@ -1,9 +1,9 @@
 {
-  "name": "krdfonts",
-  "version": "1.1.1",
+  "name": "@yadqasim/krdfonts",
+  "version": "1.1.2",
   "description": "Kurdish Font Library CLI — Install, remove, and manage Kurdish Unicode fonts locally.",
   "bin": {
-    "krdfonts": "./bin/krdfonts.js"
+    "krdfonts": "bin/krdfonts.js"
   },
   "keywords": [
     "kurdish",
@@ -14,11 +14,19 @@
     "font-face",
     "cli"
   ],
-  "author": "",
+  "author": "Yad Qasim",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/yad-qasim/krdfonts.git",
+    "directory": "cli"
+  },
+  "homepage": "https://krdfonts.yadqasim.dev",
+  "bugs": {
+    "url": "https://github.com/yad-qasim/krdfonts/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "engines": {
     "node": ">=16"
