@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Builds and generated output
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Environment and secrets
+.env*
+*.pem
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
+
+# TypeScript and framework artifacts
+*.tsbuildinfo
+.vercel/
