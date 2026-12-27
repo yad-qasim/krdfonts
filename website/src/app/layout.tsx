@@ -16,7 +16,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "krdfont — Kurdish Font Library",
   description:
-    "Free Kurdish font library. Browse, preview, and download Kurdish Unicode fonts. Install via CLI with npx @yadqasim/krdfonts.",
+    "Free Kurdish font library. Browse, preview, and download Kurdish Unicode fonts. Install via CLI with npx @yad-qasim/krdfonts.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",
@@ -62,7 +62,7 @@ export default function RootLayout({
               </div>
 
               <p className="font-mono text-xs text-neutral-700">
-                npx @yadqasim/krdfonts install &lt;category&gt;/&lt;font&gt;
+                npx @yad-qasim/krdfonts install &lt;category&gt;/&lt;font&gt;
               </p>
 
               <div className="flex items-center gap-2">

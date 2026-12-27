@@ -210,7 +210,7 @@ test("help prints usage", async () => {
   const result = await run([], makeTempDir());
   assertSuccess(result, "help should exit successfully");
   assert.match(result.stdout, /Usage:/);
-  assert.match(result.stdout, /@yadqasim\/krdfonts/);
+  assert.match(result.stdout, /@yad-qasim\/krdfonts/);
 });
 
 test("version prints the package version", async () => {

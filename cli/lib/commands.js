@@ -84,7 +84,7 @@ function fetch(url, options = {}, redirectCount = 0) {
       parsedUrl,
       {
         headers: {
-          "user-agent": "@yadqasim/krdfonts",
+          "user-agent": "@yad-qasim/krdfonts",
           accept: "application/octet-stream, application/json;q=0.9, */*;q=0.1",
         },
       },
@@ -502,7 +502,7 @@ async function install(fontNames) {
     const category = registry.find((entry) => entry.slug === categoryName);
     if (!category) {
       console.error(`  ✗ Collection "${categoryName}" not found in registry.`);
-      console.error(`    Run "npx @yadqasim/krdfonts list" to see available collections.\n`);
+      console.error(`    Run "npx @yad-qasim/krdfonts list" to see available collections.\n`);
       hasFailure = true;
       continue;
     }
@@ -597,7 +597,7 @@ async function init() {
   }
 
   console.log("  Ready to install fonts. Run:");
-  console.log("    npx @yadqasim/krdfonts install <category>/<font>\n");
+  console.log("    npx @yad-qasim/krdfonts install <category>/<font>\n");
 }
 
 async function list() {
@@ -615,8 +615,8 @@ async function list() {
     console.log("");
   }
 
-  console.log("  Install a font:       npx @yadqasim/krdfonts install <category>/<font>");
-  console.log("  Install collection:   npx @yadqasim/krdfonts install <category>\n");
+  console.log("  Install a font:       npx @yad-qasim/krdfonts install <category>/<font>");
+  console.log("  Install collection:   npx @yad-qasim/krdfonts install <category>\n");
 }
 
 module.exports = { install, remove, init, list };

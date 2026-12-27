@@ -1,11 +1,11 @@
-# @yadqasim/krdfonts
+# @yad-qasim/krdfonts
 
 Kurdish Font Library CLI — Install, remove, and manage Kurdish Unicode fonts locally.
 
 ## Install
 
 ```bash
-npx @yadqasim/krdfonts install <category>/<font>
+npx @yad-qasim/krdfonts install <category>/<font>
 ```
 
 No global install needed. Just use `npx`.
@@ -19,8 +19,8 @@ No global install needed. Just use `npx`.
 ### Install a specific font
 
 ```bash
-npx @yadqasim/krdfonts install rudaw-fonts/rudawbold
-npx @yadqasim/krdfonts install rudaw-fonts/rudawregular2
+npx @yad-qasim/krdfonts install rudaw-fonts/rudawbold
+npx @yad-qasim/krdfonts install rudaw-fonts/rudawregular2
 ```
 
 Downloads the specific font file and generates `style.css` into your project's fonts directory.
@@ -28,7 +28,7 @@ Downloads the specific font file and generates `style.css` into your project's f
 ### Install an entire collection
 
 ```bash
-npx @yadqasim/krdfonts install rudaw-fonts
+npx @yad-qasim/krdfonts install rudaw-fonts
 ```
 
 Downloads all fonts in the collection.
@@ -36,7 +36,7 @@ Downloads all fonts in the collection.
 ### Remove fonts
 
 ```bash
-npx @yadqasim/krdfonts remove rudaw-fonts
+npx @yad-qasim/krdfonts remove rudaw-fonts
 ```
 
 Removes the font folder and all associated files.
@@ -44,7 +44,7 @@ Removes the font folder and all associated files.
 ### Initialize
 
 ```bash
-npx @yadqasim/krdfonts init
+npx @yad-qasim/krdfonts init
 ```
 
 Creates the fonts directory in your project. Auto-detects project type:
@@ -57,7 +57,7 @@ Creates the fonts directory in your project. Auto-detects project type:
 ### List available fonts
 
 ```bash
-npx @yadqasim/krdfonts list
+npx @yad-qasim/krdfonts list
 ```
 
 Shows all available fonts and their install slugs.

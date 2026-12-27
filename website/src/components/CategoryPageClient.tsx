@@ -82,7 +82,7 @@ function FontCard({
   const displayText = previewText || "کوردی فۆنت";
 
   const handleCopyCli = () => {
-    copy(`npx @yadqasim/krdfonts install ${categorySlug}/${font.slug}`);
+    copy(`npx @yad-qasim/krdfonts install ${categorySlug}/${font.slug}`);
   };
 
   return (
@@ -172,7 +172,7 @@ export default function CategoryPageClient({
 }) {
   const [search, setSearch] = useState("");
 
-  const cliCommand = `npx @yadqasim/krdfonts install ${category.slug}`;
+  const cliCommand = `npx @yad-qasim/krdfonts install ${category.slug}`;
 
   const query = search.toLowerCase();
   const filtered = category.fonts.filter((f) =>

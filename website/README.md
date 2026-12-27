@@ -32,8 +32,8 @@ The website uses strict registry validation, nonce-based Content Security Policy
 
 ## Font CLI
 
-The accompanying zero-dependency CLI lives in `../cli`. Once published, it can be used as `@yadqasim/krdfonts`:
+The accompanying zero-dependency CLI lives in `../cli`. Once published, it can be used as `@yad-qasim/krdfonts`:
 
 ```bash
-npx @yadqasim/krdfonts install rudaw-fonts/rudawbold
+npx @yad-qasim/krdfonts install rudaw-fonts/rudawbold
 ```

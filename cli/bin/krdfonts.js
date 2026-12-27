@@ -10,17 +10,17 @@ const HELP = `
   krdfonts — Kurdish Font Library CLI
 
   Usage:
-    npx @yadqasim/krdfonts install <category>              Install all fonts in a collection
-    npx @yadqasim/krdfonts install <category>/<font>       Install a specific font
-    npx @yadqasim/krdfonts remove <category>               Remove an installed collection
-    npx @yadqasim/krdfonts init                            Initialize fonts directory
-    npx @yadqasim/krdfonts list                            List all available fonts
+    npx @yad-qasim/krdfonts install <category>              Install all fonts in a collection
+    npx @yad-qasim/krdfonts install <category>/<font>       Install a specific font
+    npx @yad-qasim/krdfonts remove <category>               Remove an installed collection
+    npx @yad-qasim/krdfonts init                            Initialize fonts directory
+    npx @yad-qasim/krdfonts list                            List all available fonts
 
   Examples:
-    npx @yadqasim/krdfonts install rudaw-fonts/rudawbold   Install a single font
-    npx @yadqasim/krdfonts install rudaw-fonts             Install entire collection
-    npx @yadqasim/krdfonts remove rudaw-fonts
-    npx @yadqasim/krdfonts init
+    npx @yad-qasim/krdfonts install rudaw-fonts/rudawbold   Install a single font
+    npx @yad-qasim/krdfonts install rudaw-fonts             Install entire collection
+    npx @yad-qasim/krdfonts remove rudaw-fonts
+    npx @yad-qasim/krdfonts init
 `;
 
 async function main() {
@@ -39,7 +39,7 @@ async function main() {
       const fontNames = args.slice(1);
       if (fontNames.length === 0) {
         console.error("Error: Please specify at least one collection or font.");
-        console.error("Usage: npx @yadqasim/krdfonts install <category>[/<font>]");
+        console.error("Usage: npx @yad-qasim/krdfonts install <category>[/<font>]");
         process.exit(1);
       }
       await install(fontNames);
@@ -50,7 +50,7 @@ async function main() {
       const fontNames = args.slice(1);
       if (fontNames.length === 0) {
         console.error("Error: Please specify at least one collection.");
-        console.error("Usage: npx @yadqasim/krdfonts remove <category>");
+        console.error("Usage: npx @yad-qasim/krdfonts remove <category>");
         process.exit(1);
       }
       await remove(fontNames);

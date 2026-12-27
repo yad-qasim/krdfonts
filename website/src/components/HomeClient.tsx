@@ -62,7 +62,7 @@ export default function HomeClient({
             transition={{ delay: 0.3 }}
             className="flex items-center justify-center max-w-md mx-auto"
           >
-            <TerminalCommand command="npx @yadqasim/krdfonts install [category]/[font]" className="w-full" />
+            <TerminalCommand command="npx @yad-qasim/krdfonts install [category]/[font]" className="w-full" />
           </motion.div>
 
           <motion.div

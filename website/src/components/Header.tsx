@@ -39,13 +39,13 @@ function NpmLogo({ className = "size-4" }: { className?: string }) {
 
 const NAV_LINKS = [
   {
-    href: "https://www.npmjs.com/package/@yadqasim/krdfonts",
+    href: "https://www.npmjs.com/package/@yad-qasim/krdfonts",
     label: "npm",
     icon: <NpmLogo className="size-4 text-[#CB3837]" />,
     external: true,
   },
   {
-    href: "https://www.npmjs.com/package/@yadqasim/krdfonts",
+    href: "https://www.npmjs.com/package/@yad-qasim/krdfonts",
     label: "CLI",
     icon: <Terminal className="size-4 text-emerald-400" />,
     external: true,
@@ -161,7 +161,7 @@ function HeaderContent({ pathname }: { pathname: string }) {
                 Quick install
               </p>
               <div className="px-4 py-3 rounded-xl bg-white/[0.03] font-mono text-xs text-neutral-500 overflow-x-auto whitespace-nowrap">
-                npx @yadqasim/krdfonts install &lt;category&gt;/&lt;font&gt;
+                npx @yad-qasim/krdfonts install &lt;category&gt;/&lt;font&gt;
               </div>
             </div>
 

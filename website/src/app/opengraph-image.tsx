@@ -60,7 +60,7 @@ export default async function Image() {
             fontFamily: "monospace",
           }}
         >
-          npx @yadqasim/krdfonts install &lt;category&gt;/&lt;font&gt;
+          npx @yad-qasim/krdfonts install &lt;category&gt;/&lt;font&gt;
         </div>
       </div>
     ),

@@ -62,7 +62,7 @@ export default function FontDetailClient({
 
   const downloadUrl = `/api/download/${categorySlug}?font=${encodeURIComponent(font.filename)}`;
 
-  const cliInstall = `npx @yadqasim/krdfonts install ${categorySlug}/${font.slug}`;
+  const cliInstall = `npx @yad-qasim/krdfonts install ${categorySlug}/${font.slug}`;
   const cssImport = `@font-face {
   font-family: '${font.slug}';
   src: url('${fontPath}') format('${font.format}');
